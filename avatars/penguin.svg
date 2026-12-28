@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Happy Penguin">
+  <!-- Spiky top tuft -->
+  <path d="M46 27l-3-11 9 8 4-12 5 11 7-10 2 12 8-5-3 11z" fill="#1C242B" stroke="#1B1F3B" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Round charcoal head -->
+  <circle cx="60" cy="64" r="39" fill="#1C242B" stroke="#1B1F3B" stroke-width="3.2"/>
+  <!-- Slate face heart mask -->
+  <path d="M23 64c0-15 11-26 23-24 6 1 11 6 14 11 3-5 8-10 14-11 12-2 23 9 23 24 0 21-16 37-37 37S23 85 23 64z" fill="#7E8994" stroke="#1B1F3B" stroke-width="2.4"/>
+  <!-- Glossy highlights -->
+  <ellipse cx="78" cy="39" rx="3" ry="5.5" transform="rotate(-38 78 39)" fill="#FFFFFF"/>
+  <circle cx="84" cy="45" r="2" fill="#FFFFFF"/>
+  <ellipse cx="90" cy="61" rx="2.2" ry="4" transform="rotate(-8 90 61)" fill="#FFFFFF" opacity="0.85"/>
+  <!-- Happy closed crescent eyes -->
+  <path d="M31 61c3-10 15-10 18 0" fill="none" stroke="#1B1F3B" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M71 61c3-10 15-10 18 0" fill="none" stroke="#1B1F3B" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Curly cheek lines -->
+  <path d="M26 70c-5 5-3 12 2 12 4 0 5-5 2-6-3-1-6 4-2 9 4 5 11 6 16 4" fill="none" stroke="#1B1F3B" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M94 70c5 5 3 12-2 12-4 0-5-5-2-6 3-1 6 4 2 9" fill="none" stroke="#1B1F3B" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Golden diamond beak -->
+  <path d="M40 70c10-10 30-10 40 0-8 14-32 14-40 0z" fill="#FFCA18" stroke="#1B1F3B" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M42 71c12 4 24 4 36 0" fill="none" stroke="#1B1F3B" stroke-width="2.4" stroke-linecap="round"/>
+  <ellipse cx="56" cy="66" rx="4.5" ry="1.8" fill="#FFFFFF" opacity="0.8"/>
+</svg>

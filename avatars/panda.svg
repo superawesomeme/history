@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Yellow Panda">
+  <!-- Round blue ears -->
+  <circle cx="24" cy="30" r="14" fill="#1C5CA8" stroke="#1B1F3B" stroke-width="3.2"/>
+  <circle cx="96" cy="30" r="14" fill="#1C5CA8" stroke="#1B1F3B" stroke-width="3.2"/>
+  <!-- Top hair tuft -->
+  <path d="M47 26l4-10 5 8 4-9 5 9 5-7 2 9z" fill="#FFE54C" stroke="#1B1F3B" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Sunny yellow rounded-square bear head -->
+  <path d="M22 48c0-18 14-26 38-26s38 8 38 26c4 10 8 24 4 38-5 15-22 20-42 20s-37-5-42-20c-4-14 0-28 4-38z" fill="#FFE54C" stroke="#1B1F3B" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Cream muzzle oval -->
+  <ellipse cx="60" cy="83" rx="21" ry="18" fill="#FFF3A1"/>
+  <!-- Rosy peach cheeks -->
+  <circle cx="30" cy="79" r="7.5" fill="#FFA682" opacity="0.85"/>
+  <circle cx="90" cy="79" r="7.5" fill="#FFA682" opacity="0.85"/>
+  <!-- Eyebrows -->
+  <path d="M35 34h12" stroke="#1B1F3B" stroke-width="3.8" stroke-linecap="round"/>
+  <path d="M73 34h12" stroke="#1B1F3B" stroke-width="3.8" stroke-linecap="round"/>
+  <!-- Blue eye patches -->
+  <ellipse cx="40" cy="56" rx="14" ry="17" transform="rotate(-10 40 56)" fill="#1C5CA8" stroke="#1B1F3B" stroke-width="2.8"/>
+  <ellipse cx="80" cy="56" rx="14" ry="17" transform="rotate(10 80 56)" fill="#1C5CA8" stroke="#1B1F3B" stroke-width="2.8"/>
+  <!-- Happy white crescent eyes -->
+  <path d="M31 58c3-9 14-9 17 0" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M72 58c3-9 14-9 17 0" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>
+  <!-- Cute shine -->
+  <ellipse cx="88" cy="48" rx="2" ry="4" transform="rotate(-16 88 48)" fill="#FFFFFF" opacity="0.85"/>
+  <!-- Black rounded nose -->
+  <path d="M51 74c0-5 18-5 18 0 0 6-6 10-9 10s-9-4-9-10z" fill="#1C242B" stroke="#1B1F3B" stroke-width="2.2"/>
+  <ellipse cx="56" cy="72" rx="3.2" ry="1.4" fill="#FFFFFF" opacity="0.8"/>
+  <!-- Smile -->
+  <path d="M60 84v7" stroke="#1B1F3B" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M50 89c1 6 8 6 10 1 2 5 9 5 10-1" fill="none" stroke="#1B1F3B" stroke-width="2.8" stroke-linecap="round"/>
+</svg>

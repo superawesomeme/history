@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Blue Ostrich">
+  <!-- Neck -->
+  <path d="M44 68c4 13 6 26 2 38 6 4 18 4 24 0-3-12-2-25 4-38z" fill="#1E5EA8" stroke="#1B1F3B" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M51 74c3 10 3 20 1 29" fill="none" stroke="#103668" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Head with puffy cheeks -->
+  <path d="M29 48c0-16 14-31 28-29 4 1 6 3 8 3 2 0 4-2 8-3 14-2 22 10 21 24 9 3 13 13 8 22-4 7-13 9-20 6-6 9-24 10-32 1-8 5-19 2-24-6-6-10 0-20 9-22-3-1-5-1-6 4z" fill="#1E5EA8" stroke="#1B1F3B" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Spiky cheek hairs -->
+  <path d="M18 52l-6-3M16 58l-6 1M19 64l-5 4M96 42l5-4M100 50l6 0M98 58l5 4" fill="none" stroke="#1B1F3B" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Glossy highlights -->
+  <ellipse cx="26" cy="57" rx="2.8" ry="5.5" transform="rotate(-18 26 57)" fill="#FFFFFF"/>
+  <circle cx="29" cy="64.5" r="2" fill="#FFFFFF"/>
+  <!-- Eyelashes -->
+  <path d="M36 30l-7-6M32 36l-8-2M42 26l-3-7" fill="none" stroke="#1B1F3B" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M84 30l7-6M88 36l8-2M78 26l3-7" fill="none" stroke="#1B1F3B" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Huge wide eyes -->
+  <ellipse cx="47" cy="40" rx="13" ry="15" fill="#FFFFFF" stroke="#1B1F3B" stroke-width="3"/>
+  <ellipse cx="73" cy="39" rx="12" ry="14" fill="#FFFFFF" stroke="#1B1F3B" stroke-width="3"/>
+  <ellipse cx="52" cy="41" rx="5.8" ry="7.2" fill="#1B1F3B"/>
+  <ellipse cx="70" cy="40" rx="5.5" ry="6.8" fill="#1B1F3B"/>
+  <circle cx="50.5" cy="38.5" r="2" fill="#FFFFFF"/>
+  <circle cx="68.5" cy="37.5" r="2" fill="#FFFFFF"/>
+  <!-- Bright yellow pointed beak -->
+  <path d="M40 62l21-19 46 29c-23 11-48 12-67-10z" fill="#FFDD2D" stroke="#1B1F3B" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M43 64c18 6 41 9 63 8" fill="none" stroke="#1B1F3B" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Beak nostrils -->
+  <ellipse cx="64" cy="57" rx="2.4" ry="1.5" transform="rotate(14 64 57)" fill="#1B1F3B"/>
+  <ellipse cx="71" cy="59" rx="2.1" ry="1.3" transform="rotate(14 71 59)" fill="#1B1F3B"/>
+  <!-- Beak shine -->
+  <ellipse cx="57" cy="51" rx="4.5" ry="1.8" transform="rotate(-38 57 51)" fill="#FFFFFF" opacity="0.8"/>
+</svg>

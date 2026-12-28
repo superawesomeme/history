@@ -82,6 +82,14 @@
             >
           </div>
 
+          <div class="field-group">
+            <div class="field-label-row">
+              <span class="field-label">Avatar</span>
+              <span id="join-avatar-name" class="char-counter">Pick a character</span>
+            </div>
+            <div id="join-avatar-picker" class="avatar-picker-grid" role="radiogroup" aria-label="Choose your avatar"></div>
+          </div>
+
           <div id="join-error" class="phone-alert phone-alert--error" hidden role="alert"></div>
 
           <button id="btn-join" type="submit" class="btn btn-primary phone-btn">Join Game →</button>
@@ -92,9 +100,20 @@
       <section id="phone-lobby" class="phone-view" hidden aria-label="Waiting in lobby">
         <div class="phone-card phone-card--yellow anim-slam">
           <span class="label-kicker label-kicker--ink" style="align-self: flex-start;">You're In!</span>
-          <h2 id="lobby-player-name" class="phone-title">Player</h2>
+          <div class="phone-identity-row">
+            <span id="lobby-player-avatar"></span>
+            <h2 id="lobby-player-name" class="phone-title">Player</h2>
+          </div>
           <p class="phone-sub">Room <strong id="lobby-room-code" style="font-family: var(--font-mono);">----</strong> — <span id="lobby-status-copy">eyes on the TV while everyone joins. The host will press Start when ready.</span></p>
         </div>
+
+        <details id="phone-lobby-avatar-drawer" class="phone-packs-drawer">
+          <summary>Change Avatar</summary>
+          <div class="phone-packs-body">
+            <div id="lobby-avatar-name" class="char-counter" style="text-align: center;">Choose your character</div>
+            <div id="lobby-avatar-picker" class="avatar-picker-grid" role="radiogroup" aria-label="Change your avatar"></div>
+          </div>
+        </details>
 
         <!-- Remote Host Lobby Control Panel (First Player Only) -->
         <section id="phone-host-lobby-panel" class="phone-card phone-host-card anim-slam" hidden aria-label="Remote host controls">
@@ -129,6 +148,11 @@
             </div>
           </details>
 
+          <div id="phone-host-players-wrap" class="phone-host-block">
+            <span class="field-label">Players in Lobby</span>
+            <div id="phone-host-players-list" class="phone-host-players-list"></div>
+          </div>
+
           <div class="phone-host-util-row">
             <button id="btn-remote-mute-lobby" type="button" class="btn btn-sm btn-ghost" aria-pressed="false">TV Sound: On</button>
             <button id="btn-remote-reset-lobby" type="button" class="btn btn-sm btn-ghost">Reset Room</button>
@@ -151,7 +175,7 @@
       <section id="phone-submit" class="phone-view" hidden aria-label="Submit your bluff">
         <div class="phone-timer-row">
           <span id="phone-submit-round" class="label-kicker label-kicker--ink">Round 1</span>
-          <div id="phone-submit-timer" class="timer-num">30</div>
+          <div id="phone-submit-timer" class="timer-num">90</div>
         </div>
 
         <div class="phone-card">
@@ -269,16 +293,22 @@
       <section id="phone-gameover" class="phone-view" hidden aria-label="Final result">
         <div class="phone-card phone-card--yellow anim-slam" style="text-align: center; align-items: center;">
           <span class="label-kicker label-kicker--red">Final Edition</span>
+          <span id="phone-final-avatar"></span>
           <h2 id="phone-final-rank" class="phone-title" style="font-size: 2.6rem;">1st Place</h2>
           <div id="phone-final-score" class="phone-points-big">0 pts</div>
           <p id="phone-final-message" class="phone-sub">Check the TV screen for the full podium and awards!</p>
         </div>
 
         <div id="phone-host-gameover-wrap" class="phone-host-gameover" hidden>
-          <button id="btn-remote-play-again" type="button" class="btn btn-emerald phone-btn">Play Again</button>
+          <button id="btn-remote-play-again" type="button" class="btn btn-emerald phone-btn">Play Again (Open Lobby)</button>
+          <p class="phone-host-hint">Returns to the lobby so new players can join too.</p>
           <button id="btn-remote-reset-gameover" type="button" class="btn btn-ghost phone-btn" style="font-size: 1.2rem; min-height: 48px;">New Room</button>
         </div>
         <p id="phone-gameover-wait-msg" class="phone-sub" style="text-align: center; font-weight: 800;">Waiting for the host to hit Play Again or open a new room…</p>
+
+        <div class="phone-footer-action">
+          <button id="btn-leave-room-gameover" type="button" class="btn btn-ghost phone-btn" style="font-size: 1.15rem; min-height: 48px;">Leave Room</button>
+        </div>
       </section>
     </main>
 
@@ -286,6 +316,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="avatars.js"></script>
   <script src="play.js"></script>
 </body>
 </html>

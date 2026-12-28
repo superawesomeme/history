@@ -121,6 +121,7 @@ function loadSession() {
     return {
       roomCode: sanitizeRoomCode(parsed.roomCode || ''),
       nickname: sanitizeNickname(parsed.nickname || ''),
+      avatarId: typeof parsed.avatarId === 'string' && window.isValidAvatarId(parsed.avatarId) ? parsed.avatarId : '',
       joined: Boolean(parsed.joined),
     };
   } catch (err) {
@@ -142,6 +143,7 @@ const playerId = getOrCreatePlayerId();
 
 let activeRoomCode = '';
 let activeNickname = '';
+let activeAvatarId = '';
 let isJoined = false;
 let shouldAutoReconnect = false;
 let lastSyncState = null;
@@ -206,6 +208,37 @@ function showPhoneView(viewId) {
   ];
   ids.forEach((id) => {
     $(id).hidden = id !== viewId;
+  });
+}
+
+function renderSingleAvatar(containerEl, avatarId, sizeClass = 'md') {
+  if (!containerEl) return;
+  containerEl.replaceChildren();
+  containerEl.appendChild(window.createAvatarBadge(avatarId, sizeClass));
+}
+
+function renderAvatarPicker(containerEl, nameLabelEl, selectedId, onSelect) {
+  if (!containerEl) return;
+  containerEl.replaceChildren();
+  const safeSelected = window.isValidAvatarId(selectedId) ? selectedId : window.BIH_AVATARS[0].id;
+  if (nameLabelEl) {
+    nameLabelEl.textContent = window.getAvatarById(safeSelected).name;
+  }
+
+  window.BIH_AVATARS.forEach((av) => {
+    const isSelected = av.id === safeSelected;
+    const btn = createEl('button', 'avatar-option-btn');
+    btn.type = 'button';
+    btn.dataset.avatarId = av.id;
+    btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-checked', String(isSelected));
+    btn.setAttribute('aria-label', av.name);
+    btn.title = av.name;
+    btn.appendChild(window.createAvatarBadge(av.id, 'picker'));
+    btn.addEventListener('click', () => {
+      onSelect(av.id);
+    });
+    containerEl.appendChild(btn);
   });
 }
 
@@ -412,6 +445,7 @@ function connectToHost(isRetry = false) {
         type: 'JOIN',
         playerId,
         nickname: activeNickname,
+        avatarId: activeAvatarId,
       });
 
       clearTimeout(joinAckRetryTimer);
@@ -421,6 +455,7 @@ function connectToHost(isRetry = false) {
             type: 'JOIN',
             playerId,
             nickname: activeNickname,
+            avatarId: activeAvatarId,
           });
         }
       }, CONFIG.JOIN_ACK_RETRY_MS);
@@ -521,9 +556,13 @@ function handleHostMessage(msg) {
       shouldAutoReconnect = true;
       activeRoomCode = msg.roomCode || activeRoomCode;
       activeNickname = msg.nickname || activeNickname;
+      if (typeof msg.avatarId === 'string' && window.isValidAvatarId(msg.avatarId)) {
+        activeAvatarId = msg.avatarId;
+      }
       saveSession({
         roomCode: activeRoomCode,
         nickname: activeNickname,
+        avatarId: activeAvatarId,
         joined: true,
       });
       $('btn-join').disabled = false;
@@ -558,15 +597,19 @@ function handleHostMessage(msg) {
       break;
 
     case 'SUBMIT_REJECTED': {
+      const isTooClose = msg.reason === 'TOO_CLOSE' || msg.reason === 'EXACT_MATCH';
       const alertBox = $('bluff-alert');
       alertBox.textContent = msg.message || 'Please try another bluff.';
-      alertBox.className = msg.reason === 'EXACT_MATCH' ? 'phone-alert anim-pop' : 'phone-alert phone-alert--error anim-pop';
+      alertBox.className = isTooClose ? 'phone-alert phone-alert--warn anim-pop' : 'phone-alert phone-alert--error anim-pop';
       alertBox.hidden = false;
       $('form-bluff').hidden = false;
       $('phone-submit-done').hidden = true;
       const input = $('input-bluff');
       input.disabled = false;
-      if (msg.reason === 'EXACT_MATCH') {
+      if (typeof msg.remainingSec === 'number') {
+        startLocalTimer('SUBMIT', msg.remainingSec);
+      }
+      if (isTooClose) {
         input.value = '';
         updateCharCount();
         if (navigator.vibrate) {
@@ -590,6 +633,28 @@ function handleHostMessage(msg) {
       break;
     }
 
+    case 'PLAYER_REMOVED':
+      clearConnectTimers();
+      connectRetryCount = 0;
+      shouldAutoReconnect = false;
+      isJoined = false;
+      lastSyncState = null;
+      currentSubmitKey = '';
+      currentVoteKey = '';
+      disarmAllResetButtons();
+      clearSessionJoined();
+      stopLocalTimer();
+      teardownConnection();
+      $('phone-host-badge').hidden = true;
+      $('phone-score-badge').hidden = true;
+      setConnectionUI('offline', 'Idle', false);
+      renderJoinAvatarPicker();
+      showPhoneView('phone-join');
+      showJoinError('You were removed from the lobby. Enter the room code if you want to rejoin.');
+      $('btn-join').disabled = false;
+      $('btn-join').textContent = 'Join Game →';
+      break;
+
     case 'ROOM_CLOSED':
       clearConnectTimers();
       connectRetryCount = 0;
@@ -605,6 +670,7 @@ function handleHostMessage(msg) {
       $('phone-host-badge').hidden = true;
       $('phone-score-badge').hidden = true;
       setConnectionUI('offline', 'Idle', false);
+      renderJoinAvatarPicker();
       showPhoneView('phone-join');
       showJoinError('The host closed that room. Enter a new code to join again.');
       $('btn-join').disabled = false;
@@ -719,6 +785,37 @@ function renderRemoteHostUI(sync) {
         });
         chipsEl.appendChild(chip);
       });
+
+      const hostPlayersList = $('phone-host-players-list');
+      if (hostPlayersList) {
+        hostPlayersList.replaceChildren();
+        const players = Array.isArray(hc.players) ? hc.players : [];
+        players.forEach((p) => {
+          const row = createEl('div', 'phone-host-player-row');
+          const left = createEl('span', 'phone-host-player-info');
+          left.appendChild(window.createAvatarBadge(p.avatarId, 'xs'));
+          left.appendChild(createEl('span', 'phone-host-player-name', p.nickname));
+          if (p.isHost) {
+            left.appendChild(createEl('span', 'phone-host-player-tag', 'HOST'));
+          } else if (!p.connected) {
+            left.appendChild(createEl('span', 'phone-host-player-tag phone-host-player-tag--away', 'AWAY'));
+          }
+          row.appendChild(left);
+
+          if (p.playerId && p.playerId !== playerId) {
+            const kickBtn = createEl('button', 'phone-player-remove-btn', '×');
+            kickBtn.type = 'button';
+            kickBtn.setAttribute('aria-label', `Remove ${p.nickname}`);
+            kickBtn.title = `Remove ${p.nickname}`;
+            kickBtn.addEventListener('click', () => {
+              sendHostAction('REMOVE_PLAYER', { targetPlayerId: p.playerId });
+            });
+            row.appendChild(kickBtn);
+          }
+
+          hostPlayersList.appendChild(row);
+        });
+      }
     } else {
       const hostName = sync.hostNickname ? sync.hostNickname : 'The host';
       statusCopy.textContent = `eyes on the TV while everyone joins. Waiting for ${hostName} to press Start.`;
@@ -757,11 +854,33 @@ function renderRemoteHostUI(sync) {
   }
 }
 
+function handleLobbyAvatarSelect(avatarId) {
+  if (!window.isValidAvatarId(avatarId)) return;
+  activeAvatarId = avatarId;
+  saveSession({
+    roomCode: activeRoomCode,
+    nickname: activeNickname,
+    avatarId: activeAvatarId,
+    joined: true,
+  });
+  renderSingleAvatar($('lobby-player-avatar'), activeAvatarId, 'md');
+  renderAvatarPicker(
+    $('lobby-avatar-picker'),
+    $('lobby-avatar-name'),
+    activeAvatarId,
+    handleLobbyAvatarSelect
+  );
+  sendMessage({ type: 'UPDATE_AVATAR', playerId, avatarId: activeAvatarId });
+}
+
 function applyStateSync(sync) {
   if (sync.player) {
     $('phone-score-badge').hidden = false;
     $('phone-score-badge').textContent = `${sync.player.score.toLocaleString('en-GB')} pts`;
     activeNickname = sync.player.nickname || activeNickname;
+    if (typeof sync.player.avatarId === 'string' && window.isValidAvatarId(sync.player.avatarId)) {
+      activeAvatarId = sync.player.avatarId;
+    }
   }
 
   switch (sync.phase) {
@@ -771,6 +890,13 @@ function applyStateSync(sync) {
       stopLocalTimer();
       $('lobby-player-name').textContent = activeNickname;
       $('lobby-room-code').textContent = sync.roomCode || activeRoomCode;
+      renderSingleAvatar($('lobby-player-avatar'), activeAvatarId, 'md');
+      renderAvatarPicker(
+        $('lobby-avatar-picker'),
+        $('lobby-avatar-name'),
+        activeAvatarId,
+        handleLobbyAvatarSelect
+      );
       renderRemoteHostUI(sync);
       showPhoneView('phone-lobby');
       break;
@@ -859,18 +985,26 @@ function applyStateSync(sync) {
       currentSubmitKey = '';
       currentVoteKey = '';
       stopLocalTimer();
-      $('phone-final-rank').textContent = `${ordinal(sync.rank || 1)} Place`;
-      $('phone-final-score').textContent = sync.player
-        ? `${sync.player.score.toLocaleString('en-GB')} pts`
-        : '0 pts';
-      if (sync.isWinner) {
+      renderSingleAvatar($('phone-final-avatar'), activeAvatarId, 'lg');
+      if (sync.joinedInGameOver) {
+        $('phone-final-rank').textContent = 'Next Game';
+        $('phone-final-score').textContent = "You're In!";
         $('phone-final-message').textContent =
-          Array.isArray(sync.winners) && sync.winners.length > 1
-            ? 'Dead heat! You share the front-page crown!'
-            : 'Front-page champion! You won the game!';
+          "Waiting for the host to tap Play Again — you'll jump straight into the lobby!";
       } else {
-        const winnerNames = Array.isArray(sync.winners) ? sync.winners.join(' & ') : 'the leader';
-        $('phone-final-message').textContent = `Out of ${sync.totalPlayers || 1} reporters. Winner: ${winnerNames}.`;
+        $('phone-final-rank').textContent = `${ordinal(sync.rank || 1)} Place`;
+        $('phone-final-score').textContent = sync.player
+          ? `${sync.player.score.toLocaleString('en-GB')} pts`
+          : '0 pts';
+        if (sync.isWinner) {
+          $('phone-final-message').textContent =
+            Array.isArray(sync.winners) && sync.winners.length > 1
+              ? 'Dead heat! You share the front-page crown!'
+              : 'Front-page champion! You won the game!';
+        } else {
+          const winnerNames = Array.isArray(sync.winners) ? sync.winners.join(' & ') : 'the leader';
+          $('phone-final-message').textContent = `Out of ${sync.totalPlayers || 1} reporters. Winner: ${winnerNames}.`;
+        }
       }
       renderRemoteHostUI(sync);
       showPhoneView('phone-gameover');
@@ -1150,7 +1284,7 @@ function bindEvents() {
     handleResetTap($('btn-remote-reset-gameover'), 'New Room');
   });
 
-  $('btn-leave-room').addEventListener('click', () => {
+  function leaveCurrentRoom() {
     const wasConnected = Boolean(conn && conn.open);
     shouldAutoReconnect = false;
     isJoined = false;
@@ -1163,6 +1297,7 @@ function bindEvents() {
     $('phone-host-badge').hidden = true;
     $('phone-score-badge').hidden = true;
     setConnectionUI('offline', 'Idle', false);
+    renderJoinAvatarPicker();
     showPhoneView('phone-join');
 
     if (wasConnected) {
@@ -1173,7 +1308,13 @@ function bindEvents() {
     } else {
       teardownConnection();
     }
-  });
+  }
+
+  $('btn-leave-room').addEventListener('click', leaveCurrentRoom);
+  const leaveGameOverBtn = $('btn-leave-room-gameover');
+  if (leaveGameOverBtn) {
+    leaveGameOverBtn.addEventListener('click', leaveCurrentRoom);
+  }
 
   $('btn-retry-connect').addEventListener('click', () => {
     forceReconnect('Reconnecting now…');
@@ -1197,12 +1338,37 @@ function bindEvents() {
   });
 }
 
-function init() {
-  bindEvents();
+function renderJoinAvatarPicker() {
+  renderAvatarPicker(
+    $('join-avatar-picker'),
+    $('join-avatar-name'),
+    activeAvatarId,
+    (avatarId) => {
+      if (!window.isValidAvatarId(avatarId)) return;
+      activeAvatarId = avatarId;
+      const prev = loadSession();
+      saveSession({
+        roomCode: prev ? prev.roomCode : '',
+        nickname: prev ? prev.nickname : '',
+        avatarId: activeAvatarId,
+        joined: false,
+      });
+      renderJoinAvatarPicker();
+    }
+  );
+}
 
+function init() {
   const params = new URLSearchParams(window.location.search);
   const urlCode = sanitizeRoomCode(params.get('code') || '');
   const saved = loadSession();
+
+  activeAvatarId = saved && saved.avatarId && window.isValidAvatarId(saved.avatarId)
+    ? saved.avatarId
+    : window.getRandomAvatarId();
+
+  bindEvents();
+  renderJoinAvatarPicker();
 
   if (urlCode) {
     $('input-room-code').value = urlCode;
@@ -1222,6 +1388,13 @@ function init() {
     isJoined = true;
     $('lobby-player-name').textContent = activeNickname;
     $('lobby-room-code').textContent = activeRoomCode;
+    renderSingleAvatar($('lobby-player-avatar'), activeAvatarId, 'md');
+    renderAvatarPicker(
+      $('lobby-avatar-picker'),
+      $('lobby-avatar-name'),
+      activeAvatarId,
+      handleLobbyAvatarSelect
+    );
     showPhoneView('phone-lobby');
     connectToHost();
   } else {

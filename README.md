@@ -4,18 +4,21 @@ A zero-backend, Jackbox-style multiplayer bluffing-trivia party game built with 
 
 ## How It Works
 
-- **TV / Host Screen (`index.html`):** Creates a random 4-letter room code using **PeerJS** (`bestishistory-XXXX`), shows a scannable QR code via `qrcodejs`, loads themed story packs dynamically from `packs/manifest.json`, runs the authoritative game loop, and plays optional synthesised Web Audio API sound effects.
-- **Player Controller (`play.html`):** Mobile-first phone screen with `?code=` auto-fill, persistent `playerId` stored in `localStorage`, automatic reconnection after phone sleep/lock, exact-match rejection prompts, and self-vote prevention.
-- **Remote Host (First Player):** The first player to join a room automatically receives **Remote Host** controls on their phone (story packs, rounds, **Start Game**, **End Timer**, **Skip Reveal**, **Next Round**, **Play Again**, **Reset Room**, and **TV Sound** toggle). If they leave during the lobby, host control hands off automatically to the next player.
+- **Home Screen (`index.html`):** Choose **Start a Game** (opens the TV/host lobby with room code & QR code) or **Join a Game** (opens the mobile player controller).
+- **TV / Host Screen (`index.html`):** Creates a random 4-letter room code using **PeerJS** (`bestishistory-XXXX`), shows a scannable QR code via `qrcodejs`, lets the host remove accidental or departed players in the lobby, loads themed story packs dynamically from `packs/manifest.json`, runs the authoritative game loop (90-second bluffing timer with automatic +30s bonus when an answer is too close to another), and plays optional synthesised Web Audio API sound effects.
+- **Player Controller (`play.html`):** Mobile-first phone screen with `?code=` auto-fill, 16 selectable vector animal avatars, persistent `playerId` stored in `localStorage`, automatic reconnection after phone sleep/lock, neutral similarity warnings (checking plurals, articles, UK/US spelling, and minor typos without giving away whether it matched the truth or another player), and self-vote prevention.
+- **Remote Host (First Player):** The first player to join a room automatically receives **Remote Host** controls on their phone (story packs, rounds, removing lobby players, **Start Game**, **End Timer**, **Skip Reveal**, **Next Round**, **Play Again**, **Reset Room**, and **TV Sound** toggle). If they leave during the lobby, host control hands off automatically to the next player.
+- **Play Again & Re-joining:** At the end of a game, **Play Again** returns everyone to the lobby with scores reset while keeping the QR code live so new players can join (or latecomers can wait in Game Over and jump straight into the next lobby).
 - **Uppercase Tabloid Equality:** Headlines, official answers, and player submissions are stored in normal case in JSON and runtime state, then uppercased strictly via CSS so bluffs and the real answer always look identical.
 
 ## File Structure
 
-- `index.html` — Host / TV screen (16:9 living-room layout)
+- `index.html` — Home mode chooser & Host / TV screen (16:9 living-room layout)
 - `play.html` — Player / phone controller
 - `styles.css` — Shared modern tabloid design system
-- `host.js` — Authoritative PeerJS host server, timers, scoring, audio cues, and `localStorage` recovery
-- `play.js` — Mobile PeerJS client with heartbeat auto-reconnect
+- `avatars.js` & `avatars/*.svg` — 16 cartoon animal-head vector avatars and safe DOM helpers
+- `host.js` — Authoritative PeerJS host server, timers, fuzzy duplicate check, scoring, audio cues, and `localStorage` recovery
+- `play.js` — Mobile PeerJS client with avatar picker and heartbeat auto-reconnect
 - `packs/manifest.json` — Dynamic pack registry loaded by the host lobby
 - `packs/*.json` — 10 themed packs containing 50 facts each (500 total)
 

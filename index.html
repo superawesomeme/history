@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Best is History — Host Screen</title>
+  <title>The Best is History</title>
   <meta name="description" content="Host screen for The Best is History, a zero-backend multiplayer bluffing-trivia party game built in a bold modern tabloid style.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23E62329' stroke='%23111114' stroke-width='6'/%3E%3Ctext x='32' y='45' font-family='Arial Black,Impact,sans-serif' font-size='38' font-weight='900' text-anchor='middle' fill='%23FFE500'%3EH%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +19,7 @@
         <div class="brand-block">
           <h1 class="brand-title">The Best is History</h1>
         </div>
-        <span id="phase-badge" class="edition-tag">Lobby Edition</span>
+        <span id="phase-badge" class="edition-tag" hidden>Lobby</span>
       </div>
 
       <div class="masthead-right">
@@ -27,18 +27,48 @@
         <button id="btn-fullscreen" type="button" class="btn btn-sm btn-ghost" aria-pressed="false" title="Toggle fullscreen mode">
           Fullscreen
         </button>
-        <button id="btn-mute" type="button" class="btn btn-sm btn-ghost" aria-pressed="false" title="Toggle synthesised sound effects">
+        <button id="btn-mute" type="button" class="btn btn-sm btn-ghost" aria-pressed="false" title="Toggle synthesised sound effects" hidden>
           Sound: On
         </button>
-        <button id="btn-reset-room" type="button" class="btn btn-sm btn-ghost" title="Clear saved game state and open a fresh room">
+        <button id="btn-reset-room" type="button" class="btn btn-sm btn-ghost" title="Clear saved game state and open a fresh room" hidden>
           Reset / New Room
         </button>
       </div>
     </header>
 
     <main class="host-main">
+      <!-- ==================== HOME MODE CHOOSER ==================== -->
+      <section id="view-home" class="view-panel home-panel" aria-label="Choose how to play">
+        <div class="home-hero anim-slam">
+          <span class="label-kicker label-kicker--yellow">Multiplayer Bluffing Trivia</span>
+          <h2 class="home-title">Front-Page Bluffing Trivia</h2>
+          <p class="home-subtitle">Write convincing decoys, fool your mates, and spot the bizarre real history.</p>
+        </div>
+
+        <div class="home-choices">
+          <button id="btn-home-start" type="button" class="home-choice-card home-choice-card--start anim-slam">
+            <span class="label-kicker label-kicker--ink">Host / TV Screen</span>
+            <span class="home-choice-title">Start a Game</span>
+            <span class="home-choice-desc">Host on the TV or main screen — opens the lobby, room code &amp; QR code.</span>
+            <span class="home-choice-cta">Open Lobby →</span>
+          </button>
+
+          <a id="btn-home-join" href="play.html" class="home-choice-card home-choice-card--join anim-slam">
+            <span class="label-kicker label-kicker--ink">Player / Phone</span>
+            <span class="home-choice-title">Join a Game</span>
+            <span class="home-choice-desc">Play on your phone — enter a 4-letter room code and pick your avatar.</span>
+            <span class="home-choice-cta">Join on Phone →</span>
+          </a>
+        </div>
+
+        <div id="home-resume-bar" class="home-resume-bar" hidden>
+          <span id="home-resume-text" class="home-resume-text">Previous room saved.</span>
+          <button id="btn-home-resume" type="button" class="btn btn-sm btn-ink">Resume Room</button>
+        </div>
+      </section>
+
       <!-- ==================== LOBBY VIEW ==================== -->
-      <section id="view-lobby" class="view-panel" aria-label="Game lobby and setup">
+      <section id="view-lobby" class="view-panel" hidden aria-label="Game lobby and setup">
         <div class="lobby-grid">
           <!-- Left column: Room code, QR, and connected players -->
           <div class="lobby-col">
@@ -135,7 +165,7 @@
             <div class="timer-track" aria-hidden="true">
               <div id="submit-timer-fill" class="timer-fill"></div>
             </div>
-            <div id="submit-timer-num" class="timer-num" aria-live="off">30</div>
+            <div id="submit-timer-num" class="timer-num" aria-live="off">90</div>
           </div>
           <button id="btn-end-submit" type="button" class="btn btn-sm btn-ghost">End Timer</button>
         </div>
@@ -219,6 +249,8 @@
         <div id="podium-grid" class="podium-grid"></div>
         <div id="awards-row" class="awards-row"></div>
 
+        <p class="gameover-playagain-hint">Play Again returns to the lobby with scores reset — current players stay in and new players can join.</p>
+
         <div class="gameover-actions">
           <button id="btn-play-again" type="button" class="btn btn-emerald btn-start-tv">Play Again</button>
           <button id="btn-gameover-new-room" type="button" class="btn btn-yellow btn-start-tv">New Room</button>
@@ -244,6 +276,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="avatars.js"></script>
   <script src="host.js"></script>
 </body>
 </html>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Blue-Wool Sheep">
+  <!-- Fluffy royal-blue curly wool cloud -->
+  <path d="M29 44c-9-8-4-23 9-24 5-9 19-10 27-2 8-7 22-4 25 7 11 1 17 13 11 23 10 8 9 23-2 30 3 11-5 22-17 21-4 10-16 14-26 9-10 6-24 1-27-10-11 0-19-11-15-21-9-8-8-22 3-28-2-3 2-6 12-5z" fill="#1A589C" stroke="#1B1F3B" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Wool swirl curls -->
+  <path d="M40 28c4-5 11-3 10 3M66 25c5-4 12-1 9 5M84 42c6-2 10 5 5 10M30 48c-5 2-6 9 0 12M75 93c2 5-5 8-9 4" fill="none" stroke="#103668" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Floppy pink ears -->
+  <path d="M35 45C20 43 12 52 14 60c2 5 11 3 21-4z" fill="#FFA1A6" stroke="#1B1F3B" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M29 50c-5 0-9 3-9 6" fill="none" stroke="#E06C75" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M85 45c15-2 23 7 21 15-2 5-11 3-21-4z" fill="#FFA1A6" stroke="#1B1F3B" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M91 50c5 0 9 3 9 6" fill="none" stroke="#E06C75" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Pink sheep face -->
+  <path d="M36 47c0-10 12-13 24-13s24 3 24 13c0 11-5 17-8 23 3 7 3 16-3 22-6 5-20 5-26 0-6-6-6-15-3-22-3-6-8-12-8-23z" fill="#FFA1A6" stroke="#1B1F3B" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Wool highlight dots -->
+  <ellipse cx="38" cy="27" rx="3" ry="1.8" transform="rotate(-24 38 27)" fill="#FFFFFF" opacity="0.8"/>
+  <circle cx="88" cy="29" r="2" fill="#FFFFFF" opacity="0.8"/>
+  <!-- Curly cheek bangs -->
+  <path d="M34 41c4 5 12 5 15-1 4 6 12 6 16-1 4 5 11 5 16-1" fill="none" stroke="#1B1F3B" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Big expressive eyes -->
+  <ellipse cx="50" cy="57" rx="8.5" ry="11" fill="#FFFFFF" stroke="#1B1F3B" stroke-width="2.6"/>
+  <ellipse cx="70" cy="57" rx="8.5" ry="11" fill="#FFFFFF" stroke="#1B1F3B" stroke-width="2.6"/>
+  <circle cx="52" cy="58" r="4.5" fill="#1B1F3B"/>
+  <circle cx="68" cy="58" r="4.5" fill="#1B1F3B"/>
+  <circle cx="50.5" cy="55.5" r="1.7" fill="#FFFFFF"/>
+  <circle cx="66.5" cy="55.5" r="1.7" fill="#FFFFFF"/>
+  <!-- Soft brow curve -->
+  <path d="M40 49c3-3 7-3 10-1M70 48c3-2 7-2 10 1" fill="none" stroke="#1B1F3B" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Nostril ovals -->
+  <ellipse cx="55" cy="79" rx="2.8" ry="4.5" fill="#1B1F3B"/>
+  <ellipse cx="65" cy="79" rx="2.8" ry="4.5" fill="#1B1F3B"/>
+  <!-- Cheeky small mouth -->
+  <circle cx="48" cy="87" r="3" fill="#FFA1A6" stroke="#1B1F3B" stroke-width="2.2"/>
+</svg>

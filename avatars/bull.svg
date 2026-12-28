@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Blue Bull">
+  <!-- Curved sky-blue horns -->
+  <path d="M35 46C18 42 13 24 21 10c1 12 6 22 20 26z" fill="#2BC2F0" stroke="#1B1F3B" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M85 46c17-4 22-22 14-36-1 12-6 22-20 26z" fill="#2BC2F0" stroke="#1B1F3B" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Droopy dark ears -->
+  <ellipse cx="26" cy="59" rx="7" ry="11" transform="rotate(28 26 59)" fill="#16285E" stroke="#1B1F3B" stroke-width="2.6"/>
+  <ellipse cx="94" cy="59" rx="7" ry="11" transform="rotate(-28 94 59)" fill="#16285E" stroke="#1B1F3B" stroke-width="2.6"/>
+  <!-- Chunky blue head -->
+  <path d="M34 40c8-7 44-7 52 0 7 8 10 26 12 41 1 11-16 18-38 18s-39-7-38-18c2-15 5-33 12-41z" fill="#1761A8" stroke="#1B1F3B" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Spiky navy hair tuft -->
+  <path d="M44 37l2-14 7 10 5-15 5 14 7-11 2 14 6-6-2 11H44z" fill="#16285E" stroke="#1B1F3B" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Glossy highlights -->
+  <ellipse cx="83" cy="75" rx="2.8" ry="5.5" transform="rotate(-10 83 75)" fill="#FFFFFF"/>
+  <circle cx="84.5" cy="83.5" r="2" fill="#FFFFFF"/>
+  <!-- Deadpan eyes -->
+  <rect x="33" y="54" width="16" height="11" rx="4" fill="#FFFFFF" stroke="#1B1F3B" stroke-width="2.6"/>
+  <rect x="71" y="54" width="16" height="11" rx="4" fill="#FFFFFF" stroke="#1B1F3B" stroke-width="2.6"/>
+  <circle cx="42" cy="59.5" r="3.4" fill="#1B1F3B"/>
+  <circle cx="78" cy="59.5" r="3.4" fill="#1B1F3B"/>
+  <!-- Heavy eyebrows -->
+  <path d="M31 53l19 2M89 53l-19 2" stroke="#1B1F3B" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Grey snout -->
+  <rect x="40" y="69" width="40" height="23" rx="11" fill="#A5B0C2" stroke="#1B1F3B" stroke-width="3"/>
+  <ellipse cx="52" cy="80.5" rx="5.5" ry="6.5" fill="#1B1F3B"/>
+  <ellipse cx="68" cy="80.5" rx="5.5" ry="6.5" fill="#1B1F3B"/>
+  <ellipse cx="50.5" cy="77.5" rx="2" ry="1.2" fill="#FFFFFF" opacity="0.5"/>
+  <ellipse cx="66.5" cy="77.5" rx="2" ry="1.2" fill="#FFFFFF" opacity="0.5"/>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Lime Snake">
+  <!-- Curving body tail -->
+  <path d="M42 74c8-20 26-24 38-8 8 10 8 24 14 31 5 5 11 7 15 9-14 4-36 3-49-2-6-3-10-12-18-30z" fill="#82C91E" stroke="#1B1F3B" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Spiral scale marks -->
+  <path d="M74 75c5-1 8 4 5 8-3 3-8 1-8-3 0-2 2-3 4-2" fill="none" stroke="#2D5A14" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M82 91c4 0 6 4 3 7-3 2-7 0-6-3 1-2 3-2 4-1" fill="none" stroke="#2D5A14" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Body highlight spots -->
+  <ellipse cx="90" cy="83" rx="2.2" ry="4" transform="rotate(-24 90 83)" fill="#FFFFFF"/>
+  <circle cx="98" cy="96" r="2" fill="#FFFFFF"/>
+  <!-- Forked pink tongue -->
+  <path d="M36 73c3 9 2 18 10 24l-2 6 8-4 8 6-2-8c-8-6-9-16-12-25z" fill="#FF6B7B" stroke="#1B1F3B" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Tiny blue fangs -->
+  <path d="M27 72l3 8 4-7z" fill="#1C5CA8" stroke="#1B1F3B" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M47 73l3 8 4-7z" fill="#1C5CA8" stroke="#1B1F3B" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Big lime head -->
+  <ellipse cx="38" cy="56" rx="24" ry="22" transform="rotate(-12 38 56)" fill="#94D82D" stroke="#1B1F3B" stroke-width="3.2"/>
+  <!-- Black neck band -->
+  <path d="M51 74c9-5 15-16 14-27l8 4c2 14-6 27-16 32z" fill="#18181D"/>
+  <!-- Head highlight -->
+  <ellipse cx="52" cy="59" rx="2.4" ry="4.5" transform="rotate(-16 52 59)" fill="#FFFFFF"/>
+  <!-- Nostrils -->
+  <ellipse cx="29" cy="63" rx="4.5" ry="5.5" fill="#18181D"/>
+  <ellipse cx="29" cy="63" rx="2" ry="2.6" fill="#94D82D"/>
+  <circle cx="29" cy="63" r="1.2" fill="#18181D"/>
+  <ellipse cx="42" cy="64" rx="4.5" ry="5.5" fill="#18181D"/>
+  <ellipse cx="42" cy="64" rx="2" ry="2.6" fill="#94D82D"/>
+  <circle cx="42" cy="64" r="1.2" fill="#18181D"/>
+  <!-- Huge twin eyes perched on top -->
+  <ellipse cx="35" cy="28" rx="11" ry="14" fill="#FFFFFF" stroke="#1B1F3B" stroke-width="3"/>
+  <ellipse cx="51" cy="28" rx="11" ry="14" fill="#FFFFFF" stroke="#1B1F3B" stroke-width="3"/>
+  <!-- Green outer eyelids -->
+  <path d="M24 27c0-10 5-15 11-15 3 0 6 2 8 5 2-3 5-5 8-5 6 0 11 5 11 15 0-6-5-11-11-11-4 0-7 2-8 5-1-3-4-5-8-5-6 0-11 5-11 11z" fill="#82C91E" stroke="#1B1F3B" stroke-width="2.2"/>
+  <ellipse cx="40" cy="28" rx="5.2" ry="6.8" fill="#1B1F3B"/>
+  <ellipse cx="47" cy="28" rx="5.2" ry="6.8" fill="#1B1F3B"/>
+  <circle cx="38.5" cy="25.8" r="1.8" fill="#FFFFFF"/>
+  <circle cx="45.5" cy="25.8" r="1.8" fill="#FFFFFF"/>
+</svg>

@@ -16,7 +16,9 @@ const CONFIG = {
   POINTS_PER_FOOLED_PLAYER: 1,
   POINTS_FOR_TRUTH: 2,
 
-  SUBMIT_DURATION_SEC: 30,
+  SUBMIT_DURATION_SEC: 90,
+  SIMILAR_ANSWER_BONUS_SEC: 30,
+  MAX_BONUS_EXTENSIONS_PER_PLAYER: 3,
   VOTE_DURATION_SEC: 30,
   MIN_PLAYERS: 2,
   MAX_BLUFF_LENGTH: 30,
@@ -29,6 +31,7 @@ const CONFIG = {
   ROOM_CODE_LENGTH: 4,
   PEER_PREFIX: 'bestishistory-',
   STORAGE_KEY: 'bih_host_state_v1',
+  HOST_TAB_SESSION_KEY: 'bih_host_active_tab',
 
   PEER_RETRY_DELAYS_MS: [1500, 2500, 4000, 5000],
   ICE_SERVERS: [
@@ -175,6 +178,181 @@ function normalizeForCompare(raw) {
     .trim();
 }
 
+const ARTICLES = new Set(['a', 'an', 'the']);
+
+const IRREGULAR_SINGULARS = {
+  mice: 'mouse',
+  geese: 'goose',
+  teeth: 'tooth',
+  feet: 'foot',
+  men: 'man',
+  women: 'woman',
+  children: 'child',
+  people: 'person',
+  oxen: 'ox',
+  dice: 'die',
+  cacti: 'cactus',
+  fungi: 'fungus',
+  octopi: 'octopus',
+  wolves: 'wolf',
+  knives: 'knife',
+  wives: 'wife',
+  lives: 'life',
+  leaves: 'leaf',
+  loaves: 'loaf',
+  halves: 'half',
+  calves: 'calf',
+  elves: 'elf',
+  shelves: 'shelf',
+  thieves: 'thief',
+  scarves: 'scarf',
+  potatoes: 'potato',
+  tomatoes: 'tomato',
+  heroes: 'hero',
+  echoes: 'echo',
+  volcanoes: 'volcano',
+  torpedoes: 'torpedo',
+  buses: 'bus',
+  gases: 'gas',
+  lenses: 'lens',
+  octopuses: 'octopus',
+  platypuses: 'platypus',
+  walruses: 'walrus',
+  cactuses: 'cactus',
+  analyses: 'analysis',
+  crises: 'crisis',
+  phenomena: 'phenomenon',
+  criteria: 'criterion',
+};
+
+const UK_US_CANONICAL = {
+  colour: 'color',
+  flavour: 'flavor',
+  honour: 'honor',
+  humour: 'humor',
+  neighbour: 'neighbor',
+  armour: 'armor',
+  harbour: 'harbor',
+  labour: 'labor',
+  rumour: 'rumor',
+  theatre: 'theater',
+  centre: 'center',
+  metre: 'meter',
+  litre: 'liter',
+  grey: 'gray',
+  doughnut: 'donut',
+  plough: 'plow',
+  tyre: 'tire',
+  pyjamas: 'pajamas',
+  jewellery: 'jewelry',
+  mould: 'mold',
+  moustache: 'mustache',
+  aeroplane: 'airplane',
+  aluminium: 'aluminum',
+};
+
+const NUMBER_WORD_MAP = {
+  zero: '0',
+  one: '1',
+  two: '2',
+  three: '3',
+  four: '4',
+  five: '5',
+  six: '6',
+  seven: '7',
+  eight: '8',
+  nine: '9',
+  ten: '10',
+  eleven: '11',
+  twelve: '12',
+  hundred: '100',
+};
+
+function singularizeWord(rawWord) {
+  let w = rawWord;
+  if (UK_US_CANONICAL[w]) w = UK_US_CANONICAL[w];
+  if (NUMBER_WORD_MAP[w]) return NUMBER_WORD_MAP[w];
+  if (IRREGULAR_SINGULARS[w]) {
+    const irr = IRREGULAR_SINGULARS[w];
+    return UK_US_CANONICAL[irr] || irr;
+  }
+
+  if (w.length > 4 && w.endsWith('ies')) {
+    w = `${w.slice(0, -3)}y`;
+  } else if (w.length > 4 && /(ches|shes|xes|zes|sses)$/.test(w)) {
+    w = w.slice(0, -2);
+  } else if (w.length > 3 && w.endsWith('s') && !/(ss|us|is|os)$/.test(w)) {
+    w = w.slice(0, -1);
+  }
+
+  if (UK_US_CANONICAL[w]) w = UK_US_CANONICAL[w];
+  return w;
+}
+
+function canonicalizeAnswer(raw) {
+  if (typeof raw !== 'string') return '';
+  let text = raw
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/&/g, ' and ')
+    .replace(/['’]s\b/g, '')
+    .replace(/s['’]\b/g, 's')
+    .replace(/[-/]/g, ' ')
+    .replace(/[^\p{L}\p{N}\s]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!text) return '';
+  const tokens = text.split(' ').filter(Boolean);
+  const withoutArticles = tokens.filter((t) => !ARTICLES.has(t));
+  const kept = withoutArticles.length > 0 ? withoutArticles : tokens;
+  return kept.map(singularizeWord).join(' ');
+}
+
+function damerauLevenshtein(a, b) {
+  const m = a.length;
+  const n = b.length;
+  if (m === 0) return n;
+  if (n === 0) return m;
+
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i += 1) dp[i][0] = i;
+  for (let j = 0; j <= n; j += 1) dp[0][j] = j;
+
+  for (let i = 1; i <= m; i += 1) {
+    for (let j = 1; j <= n; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + cost
+      );
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        dp[i][j] = Math.min(dp[i][j], dp[i - 2][j - 2] + 1);
+      }
+    }
+  }
+  return dp[m][n];
+}
+
+function areAnswersTooClose(rawA, rawB) {
+  const canonA = canonicalizeAnswer(rawA);
+  const canonB = canonicalizeAnswer(rawB);
+  if (!canonA || !canonB) return false;
+  if (normalizeForCompare(rawA) === normalizeForCompare(rawB)) return true;
+  if (canonA === canonB) return true;
+
+  const compactA = canonA.replace(/\s+/g, '');
+  const compactB = canonB.replace(/\s+/g, '');
+  if (compactA === compactB) return true;
+
+  const minLen = Math.min(compactA.length, compactB.length);
+  if (minLen >= 11 && damerauLevenshtein(compactA, compactB) <= 2) return true;
+  if (minLen >= 7 && damerauLevenshtein(compactA, compactB) <= 1) return true;
+  return false;
+}
+
 function shuffleArray(arr) {
   const copy = arr.slice();
   for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -235,6 +413,7 @@ const PHASES = {
 
 let packCatalog = []; // [{ packId, title, file, description, items }]
 let packsLoaded = false;
+let hostActive = false;
 let state = createDefaultState();
 
 // Live networking references (not persisted)
@@ -259,14 +438,16 @@ function createDefaultState() {
     totalRounds: CONFIG.DEFAULT_ROUNDS,
     currentRound: 0,
     phase: PHASES.LOBBY,
-    players: [], // [{ playerId, nickname, score, colourIndex, connected, fooledCount, truthVotes, exactMatches }]
+    players: [], // [{ playerId, nickname, avatarId, score, colourIndex, connected, fooledCount, truthVotes, exactMatches, joinedInGameOver }]
     usedHeadlineKeys: [],
     currentItem: null, // { key, packId, packTitle, headline, answer, explanation }
     submissions: {}, // playerId -> sanitized normal-case bluff string
+    submitBonusCounts: {}, // playerId -> number of +30s extensions triggered this round
     exactMatchPlayers: [], // playerIds who guessed the truth during submit
     options: [], // [{ id, labelNum, text, normalized, isTruth, authorIds }]
     votes: {}, // playerId -> optionId
     phaseEndsAt: null,
+    phaseDurationSec: CONFIG.SUBMIT_DURATION_SEC,
     roundScored: false,
     revealCompleted: false,
     lastRoundResults: null, // { deltas, truthOptionId, fooledMap, noBluffs }
@@ -291,16 +472,25 @@ function loadState() {
 
     const fresh = createDefaultState();
     const players = Array.isArray(saved.players)
-      ? saved.players.map((p) => ({
-          playerId: String(p.playerId),
-          nickname: String(p.nickname),
-          score: Number(p.score) || 0,
-          colourIndex: Number(p.colourIndex) || 0,
-          connected: false, // Wait for phones to reconnect after reload
-          fooledCount: Number(p.fooledCount) || 0,
-          truthVotes: Number(p.truthVotes) || 0,
-          exactMatches: Number(p.exactMatches) || 0,
-        }))
+      ? saved.players.map((p) => {
+          const colourIndex = Number(p.colourIndex) || 0;
+          const savedAvatar = typeof p.avatarId === 'string' ? p.avatarId : '';
+          const avatarId = window.isValidAvatarId(savedAvatar)
+            ? savedAvatar
+            : window.getDefaultAvatarId(colourIndex);
+          return {
+            playerId: String(p.playerId),
+            nickname: String(p.nickname),
+            avatarId,
+            score: Number(p.score) || 0,
+            colourIndex,
+            connected: false, // Wait for phones to reconnect after reload
+            fooledCount: Number(p.fooledCount) || 0,
+            truthVotes: Number(p.truthVotes) || 0,
+            exactMatches: Number(p.exactMatches) || 0,
+            joinedInGameOver: Boolean(p.joinedInGameOver),
+          };
+        })
       : [];
     const savedHostId = saved.hostPlayerId ? String(saved.hostPlayerId) : null;
     const validHostId = savedHostId && players.some((p) => p.playerId === savedHostId)
@@ -317,7 +507,9 @@ function loadState() {
       exactMatchPlayers: Array.isArray(saved.exactMatchPlayers) ? saved.exactMatchPlayers : [],
       options: Array.isArray(saved.options) ? saved.options : [],
       submissions: saved.submissions && typeof saved.submissions === 'object' ? saved.submissions : {},
+      submitBonusCounts: saved.submitBonusCounts && typeof saved.submitBonusCounts === 'object' ? saved.submitBonusCounts : {},
       votes: saved.votes && typeof saved.votes === 'object' ? saved.votes : {},
+      phaseDurationSec: Number(saved.phaseDurationSec) > 0 ? Number(saved.phaseDurationSec) : CONFIG.SUBMIT_DURATION_SEC,
     };
     return true;
   } catch (err) {
@@ -337,8 +529,9 @@ function ensureHostPlayer() {
   }
   const current = state.hostPlayerId ? getPlayerById(state.hostPlayerId) : null;
   if (current) return current;
-  state.hostPlayerId = state.players[0].playerId;
-  return state.players[0];
+  const next = state.players.find((p) => p.connected) || state.players[0];
+  state.hostPlayerId = next.playerId;
+  return next;
 }
 
 function getConnectedPlayers() {
@@ -703,6 +896,7 @@ function buildPlayerSyncPayload(playerId) {
       ? {
           playerId: player.playerId,
           nickname: player.nickname,
+          avatarId: player.avatarId,
           score: player.score,
           colourIndex: player.colourIndex,
         }
@@ -722,7 +916,9 @@ function buildPlayerSyncPayload(playerId) {
         selected: state.selectedPackIds.includes(p.packId),
       })),
       players: state.players.map((p) => ({
+        playerId: p.playerId,
         nickname: p.nickname,
+        avatarId: p.avatarId,
         connected: p.connected,
         isHost: p.playerId === state.hostPlayerId,
       })),
@@ -777,6 +973,7 @@ function buildPlayerSyncPayload(playerId) {
     base.totalPlayers = ranked.length;
     base.isWinner = player ? player.score === topScore && ranked.length > 0 : false;
     base.winners = winners;
+    base.joinedInGameOver = Boolean(player && player.joinedInGameOver);
   }
 
   return base;
@@ -792,6 +989,9 @@ function handlePlayerMessage(conn, msg) {
       break;
     case 'JOIN':
       handleJoin(conn, msg);
+      break;
+    case 'UPDATE_AVATAR':
+      handleUpdateAvatar(conn, msg);
       break;
     case 'LEAVE':
       handleLeave(conn);
@@ -813,6 +1013,7 @@ function handlePlayerMessage(conn, msg) {
 function handleJoin(conn, msg) {
   const playerId = typeof msg.playerId === 'string' ? msg.playerId.trim().slice(0, 64) : '';
   const rawNick = typeof msg.nickname === 'string' ? msg.nickname.trim().replace(/\s+/g, ' ') : '';
+  const requestedAvatar = typeof msg.avatarId === 'string' ? msg.avatarId : '';
 
   if (!playerId) {
     sendDirect(conn, { type: 'JOIN_ERROR', message: 'Missing player identity. Please refresh and try again.' });
@@ -839,16 +1040,26 @@ function handleJoin(conn, msg) {
   if (player) {
     player.nickname = rawNick;
     player.connected = true;
+    if (window.isValidAvatarId(requestedAvatar)) {
+      player.avatarId = requestedAvatar;
+    } else if (!window.isValidAvatarId(player.avatarId)) {
+      player.avatarId = window.getDefaultAvatarId(player.colourIndex);
+    }
   } else {
+    const colourIndex = state.players.length % CONFIG.PLAYER_COLOURS.length;
     player = {
       playerId,
       nickname: rawNick,
+      avatarId: window.isValidAvatarId(requestedAvatar)
+        ? requestedAvatar
+        : window.getDefaultAvatarId(colourIndex),
       score: 0,
-      colourIndex: state.players.length % CONFIG.PLAYER_COLOURS.length,
+      colourIndex,
       connected: true,
       fooledCount: 0,
       truthVotes: 0,
       exactMatches: 0,
+      joinedInGameOver: state.phase === PHASES.GAMEOVER,
     };
     state.players.push(player);
   }
@@ -872,10 +1083,64 @@ function handleJoin(conn, msg) {
     roomCode: state.roomCode,
     playerId: player.playerId,
     nickname: player.nickname,
+    avatarId: player.avatarId,
     isRemoteHost: state.hostPlayerId === player.playerId,
   });
   renderCurrentView();
   broadcastStateSync();
+}
+
+function handleUpdateAvatar(conn, msg) {
+  if (state.phase !== PHASES.LOBBY) return;
+  const playerId = connToPlayer.get(conn) || msg.playerId;
+  const player = playerId ? getPlayerById(playerId) : null;
+  if (!player) return;
+  const nextAvatar = typeof msg.avatarId === 'string' ? msg.avatarId : '';
+  if (!window.isValidAvatarId(nextAvatar) || player.avatarId === nextAvatar) return;
+
+  player.avatarId = nextAvatar;
+  saveState();
+  renderLobbyPlayers();
+  broadcastStateSync();
+}
+
+function removePlayerFromLobby(targetPlayerId) {
+  if (state.phase !== PHASES.LOBBY) return;
+  const player = getPlayerById(targetPlayerId);
+  if (!player) return;
+
+  const conn = connections.get(targetPlayerId);
+  if (conn) {
+    connections.delete(targetPlayerId);
+    connToPlayer.delete(conn);
+    sendDirect(conn, {
+      type: 'PLAYER_REMOVED',
+      message: 'You were removed from the lobby by the host.',
+    });
+    setTimeout(() => {
+      try {
+        conn.close();
+      } catch (err) {
+        // Ignore close errors
+      }
+    }, 80);
+  }
+
+  const wasHost = state.hostPlayerId === targetPlayerId;
+  state.players = state.players.filter((p) => p.playerId !== targetPlayerId);
+  let toastMsg = `Removed ${player.nickname} from the lobby.`;
+  if (wasHost) {
+    state.hostPlayerId = null;
+    const newHost = ensureHostPlayer();
+    if (newHost) {
+      toastMsg += ` ${newHost.nickname} is now the Remote Host.`;
+    }
+  }
+
+  saveState();
+  renderCurrentView();
+  broadcastStateSync();
+  showToast(toastMsg);
 }
 
 function handleLeave(conn) {
@@ -954,6 +1219,13 @@ function handleHostAction(conn, msg) {
       }
       break;
     }
+    case 'REMOVE_PLAYER': {
+      if (state.phase !== PHASES.LOBBY) return;
+      const targetId = typeof msg.targetPlayerId === 'string' ? msg.targetPlayerId : '';
+      if (!targetId || targetId === senderId) return;
+      removePlayerFromLobby(targetId);
+      break;
+    }
     case 'START_GAME':
       if (state.phase !== PHASES.LOBBY) return;
       startGame();
@@ -1015,19 +1287,44 @@ function handleSubmitBluff(conn, msg) {
     return;
   }
 
-  // Exact-match guard against the official answer
-  if (normalizeForCompare(cleaned) === normalizeForCompare(state.currentItem.answer)) {
-    if (!state.exactMatchPlayers.includes(playerId)) {
+  // Fuzzy similarity guard against both the real answer and other players' bluffs
+  const matchesTruth = areAnswersTooClose(cleaned, state.currentItem.answer);
+  const matchesOther = Object.entries(state.submissions).some(
+    ([pid, txt]) => pid !== playerId && areAnswersTooClose(cleaned, txt)
+  );
+
+  if (matchesTruth || matchesOther) {
+    if (matchesTruth && !state.exactMatchPlayers.includes(playerId)) {
       state.exactMatchPlayers.push(playerId);
       const player = getPlayerById(playerId);
       if (player) player.exactMatches += 1;
+    }
+
+    const prevCount = state.submitBonusCounts[playerId] || 0;
+    let bonusAddedSec = 0;
+    if (prevCount < CONFIG.MAX_BONUS_EXTENSIONS_PER_PLAYER) {
+      state.submitBonusCounts[playerId] = prevCount + 1;
+      bonusAddedSec = CONFIG.SIMILAR_ANSWER_BONUS_SEC;
+      extendSubmitTimer(bonusAddedSec);
+      showToast(`+${bonusAddedSec}s added to the clock!`);
+    } else {
       saveState();
     }
+
     sendDirect(conn, {
       type: 'SUBMIT_REJECTED',
-      reason: 'EXACT_MATCH',
-      message: 'You nailed the real answer! Now write a decoy to fool the others.',
+      reason: 'TOO_CLOSE',
+      message:
+        bonusAddedSec > 0
+          ? "This is too close to another answer! You've got an extra 30 seconds to write a different bluff."
+          : 'This is too close to another answer! Write a different bluff.',
+      bonusAddedSec,
+      remainingSec: getRemainingSeconds(),
     });
+
+    if (bonusAddedSec > 0) {
+      broadcastStateSync();
+    }
     return;
   }
 
@@ -1118,12 +1415,13 @@ function stopPhaseTimer() {
 
 function startPhaseTimer(durationSec, onExpire) {
   stopPhaseTimer();
-  state.phaseEndsAt = Date.now() + durationSec * 1000;
+  state.phaseDurationSec = Math.max(1, Number(durationSec) || CONFIG.SUBMIT_DURATION_SEC);
+  state.phaseEndsAt = Date.now() + state.phaseDurationSec * 1000;
   saveState();
 
   const updateTick = () => {
     const remaining = getRemainingSeconds();
-    renderTimerUI(durationSec, remaining);
+    renderTimerUI(state.phaseDurationSec, remaining);
     if (remaining <= 5 && remaining > 0 && remaining !== lastTickSecond) {
       lastTickSecond = remaining;
       SoundFX.playTick(remaining);
@@ -1137,6 +1435,16 @@ function startPhaseTimer(durationSec, onExpire) {
 
   updateTick();
   phaseInterval = setInterval(updateTick, 250);
+}
+
+function extendSubmitTimer(bonusSec) {
+  if (state.phase !== PHASES.SUBMIT) return;
+  const baseEndsAt = Math.max(Date.now(), state.phaseEndsAt || Date.now());
+  state.phaseEndsAt = baseEndsAt + bonusSec * 1000;
+  const remaining = getRemainingSeconds();
+  state.phaseDurationSec = Math.max(state.phaseDurationSec || CONFIG.SUBMIT_DURATION_SEC, remaining);
+  saveState();
+  renderTimerUI(state.phaseDurationSec, remaining);
 }
 
 function startGame() {
@@ -1156,6 +1464,7 @@ function startGame() {
     p.fooledCount = 0;
     p.truthVotes = 0;
     p.exactMatches = 0;
+    p.joinedInGameOver = false;
   });
   startSubmitPhase();
 }
@@ -1172,12 +1481,16 @@ function startSubmitPhase() {
   state.phase = PHASES.SUBMIT;
   state.currentItem = nextItem;
   state.submissions = {};
+  state.submitBonusCounts = {};
   state.exactMatchPlayers = [];
   state.options = [];
   state.votes = {};
   state.roundScored = false;
   state.revealCompleted = false;
   state.lastRoundResults = null;
+  state.players.forEach((p) => {
+    p.joinedInGameOver = false;
+  });
 
   renderCurrentView();
   startPhaseTimer(CONFIG.SUBMIT_DURATION_SEC, startVotePhase);
@@ -1188,22 +1501,24 @@ function startVotePhase() {
   stopPhaseTimer();
   if (!state.currentItem) return;
 
-  // Group duplicate bluffs (normalised) into a single card with combined authorIds
-  const merged = new Map(); // normalizedText -> { text, normalized, authorIds: [] }
+  // Group duplicate bluffs (canonically normalised) into a single card with combined authorIds
+  const merged = new Map(); // canonicalKey -> { text, normalized, authorIds: [] }
   const truthNorm = normalizeForCompare(state.currentItem.answer);
+  const truthCanon = canonicalizeAnswer(state.currentItem.answer) || truthNorm;
 
   Object.entries(state.submissions).forEach(([playerId, text]) => {
     const cleaned = sanitizeSubmission(text);
     const norm = normalizeForCompare(cleaned);
-    if (!norm || norm === truthNorm) return;
+    const key = canonicalizeAnswer(cleaned) || norm;
+    if (!norm || norm === truthNorm || key === truthCanon) return;
 
-    if (merged.has(norm)) {
-      const entry = merged.get(norm);
+    if (merged.has(key)) {
+      const entry = merged.get(key);
       if (!entry.authorIds.includes(playerId)) {
         entry.authorIds.push(playerId);
       }
     } else {
-      merged.set(norm, {
+      merged.set(key, {
         text: cleaned,
         normalized: norm,
         authorIds: [playerId],
@@ -1421,6 +1736,7 @@ function playAgain() {
   state.currentRound = 0;
   state.currentItem = null;
   state.submissions = {};
+  state.submitBonusCounts = {};
   state.exactMatchPlayers = [];
   state.options = [];
   state.votes = {};
@@ -1433,12 +1749,17 @@ function playAgain() {
     p.fooledCount = 0;
     p.truthVotes = 0;
     p.exactMatches = 0;
+    p.joinedInGameOver = false;
   });
 
   saveState();
   renderCurrentView();
+  renderJoinQR();
+  if (!peer || peer.destroyed || peer.disconnected) {
+    initPeer();
+  }
   broadcastStateSync();
-  showToast('Scores reset — same room and pack selection kept!');
+  showToast('Back in the lobby — scores reset and new players can join!');
 }
 
 function resetRoom() {
@@ -1492,6 +1813,7 @@ function getRankedPlayers() {
 // 10. Rendering Functions (Strictly textContent / createElement)
 // --------------------------------------------------------------------------
 function renderCurrentView() {
+  const homeEl = $('view-home');
   const views = {
     [PHASES.LOBBY]: $('view-lobby'),
     [PHASES.SUBMIT]: $('view-submit'),
@@ -1500,12 +1822,29 @@ function renderCurrentView() {
     [PHASES.GAMEOVER]: $('view-gameover'),
   };
 
+  if (!hostActive) {
+    if (homeEl) homeEl.hidden = false;
+    Object.values(views).forEach((el) => {
+      el.hidden = true;
+    });
+    $('phase-badge').hidden = true;
+    $('header-room-pill').hidden = true;
+    $('btn-mute').hidden = true;
+    $('btn-reset-room').hidden = true;
+    return;
+  }
+
+  if (homeEl) homeEl.hidden = true;
+  $('phase-badge').hidden = false;
+  $('btn-mute').hidden = false;
+  $('btn-reset-room').hidden = false;
+
   Object.entries(views).forEach(([phaseKey, el]) => {
     el.hidden = phaseKey !== state.phase;
   });
 
   const phaseLabels = {
-    [PHASES.LOBBY]: 'Lobby Edition',
+    [PHASES.LOBBY]: 'Lobby',
     [PHASES.SUBMIT]: `Round ${state.currentRound} · Bluff`,
     [PHASES.VOTE]: `Round ${state.currentRound} · Vote`,
     [PHASES.RESULTS]: `Round ${state.currentRound} · Reveal`,
@@ -1586,16 +1925,31 @@ function renderLobbyPlayers() {
     chip.style.backgroundColor = palette.bg;
     chip.style.color = palette.fg;
 
+    chip.appendChild(window.createAvatarBadge(p.avatarId, 'md'));
+
     const dot = createEl('span', 'player-chip-dot');
     dot.setAttribute('aria-hidden', 'true');
     chip.appendChild(dot);
-    chip.appendChild(document.createTextNode(p.nickname));
+
+    const nameSpan = createEl('span', 'player-chip-name', p.nickname);
+    chip.appendChild(nameSpan);
+
     if (p.playerId === state.hostPlayerId) {
       chip.appendChild(createEl('span', 'player-chip-role', 'HOST'));
     }
     if (!p.connected) {
-      chip.appendChild(createEl('span', '', ' (away)'));
+      chip.appendChild(createEl('span', 'player-chip-away', ' (away)'));
     }
+
+    const removeBtn = createEl('button', 'player-chip-remove', '×');
+    removeBtn.type = 'button';
+    removeBtn.setAttribute('aria-label', `Remove ${p.nickname}`);
+    removeBtn.title = `Remove ${p.nickname} from lobby`;
+    removeBtn.addEventListener('click', () => {
+      removePlayerFromLobby(p.playerId);
+    });
+    chip.appendChild(removeBtn);
+
     list.appendChild(chip);
   });
 
@@ -1690,7 +2044,7 @@ function updateStartButtonState() {
 function renderTimerUI(totalSec, remainingSec) {
   const pct = totalSec > 0 ? Math.max(0, Math.min(100, (remainingSec / totalSec) * 100)) : 0;
   const isUrgent = remainingSec <= 5 && remainingSec > 0;
-  const isWarn = remainingSec <= 10 && remainingSec > 5;
+  const isWarn = remainingSec <= 15 && remainingSec > 5;
 
   const prefix = state.phase === PHASES.SUBMIT ? 'submit' : 'vote';
   const fillEl = $(`${prefix}-timer-fill`);
@@ -1709,6 +2063,7 @@ function renderSubmitStatusStrip() {
   state.players.forEach((p) => {
     const done = Boolean(state.submissions[p.playerId]);
     const chip = createEl('span', `status-chip${done ? ' status-chip--done' : ''}${p.connected ? '' : ' status-chip--offline'}`);
+    chip.appendChild(window.createAvatarBadge(p.avatarId, 'sm'));
     chip.appendChild(document.createTextNode(p.nickname));
     chip.appendChild(createEl('span', 'status-chip-state', done ? 'SUBMITTED ✓' : p.connected ? 'WRITING…' : 'AWAY'));
     strip.appendChild(chip);
@@ -1733,6 +2088,7 @@ function renderVoteStatusStrip() {
     const eligible = isPlayerEligibleToVote(p.playerId);
     const done = Boolean(state.votes[p.playerId]);
     const chip = createEl('span', `status-chip${done ? ' status-chip--done' : ''}${p.connected ? '' : ' status-chip--offline'}`);
+    chip.appendChild(window.createAvatarBadge(p.avatarId, 'sm'));
     chip.appendChild(document.createTextNode(p.nickname));
     const statusText = !eligible ? 'NO VOTE' : done ? 'VOTED ✓' : p.connected ? 'PICKING…' : 'AWAY';
     chip.appendChild(createEl('span', 'status-chip-state', statusText));
@@ -1777,9 +2133,15 @@ function renderResultsGrid() {
           authorsRow.appendChild(createEl('span', 'score-pop', `+${truthPts} each`));
         }
       } else {
+        const authors = opt.authorIds.map((id) => getPlayerById(id)).filter(Boolean);
         const names = opt.authorIds.map((id) => (getPlayerById(id) || {}).nickname || 'Unknown');
         const label = names.length > 1 ? `Shared bluff: ${names.join(' & ')}` : `Bluff by ${names[0] || 'Unknown'}`;
-        authorsRow.appendChild(createEl('span', 'author-badge', label));
+        const authorBadge = createEl('span', 'author-badge');
+        authors.forEach((a) => {
+          authorBadge.appendChild(window.createAvatarBadge(a.avatarId, 'xs'));
+        });
+        authorBadge.appendChild(document.createTextNode(label));
+        authorsRow.appendChild(authorBadge);
         if (voterIds.length > 0) {
           const earned = voterIds.length * bluffPts;
           authorsRow.appendChild(createEl('span', 'score-pop', `+${earned}${names.length > 1 ? ' each' : ''}`));
@@ -1794,7 +2156,10 @@ function renderResultsGrid() {
         voterRow.appendChild(createEl('span', 'voter-label', opt.isTruth ? 'Spotted by:' : 'Fooled:'));
         voterIds.forEach((vid) => {
           const v = getPlayerById(vid);
-          voterRow.appendChild(createEl('span', 'voter-chip', v ? v.nickname : 'Player'));
+          const vChip = createEl('span', 'voter-chip');
+          if (v) vChip.appendChild(window.createAvatarBadge(v.avatarId, 'xs'));
+          vChip.appendChild(document.createTextNode(v ? v.nickname : 'Player'));
+          voterRow.appendChild(vChip);
         });
       }
       card.appendChild(voterRow);
@@ -1813,6 +2178,7 @@ function renderResultsStandings() {
   ranked.forEach((p, idx) => {
     const pill = createEl('span', 'standing-pill');
     pill.appendChild(createEl('span', 'standing-rank', `#${idx + 1}`));
+    pill.appendChild(window.createAvatarBadge(p.avatarId, 'xs'));
     pill.appendChild(document.createTextNode(p.nickname));
     pill.appendChild(createEl('span', 'standing-score', String(p.score)));
     const d = deltas[p.playerId];
@@ -1845,6 +2211,7 @@ function renderGameOver() {
     const card = createEl('article', cls);
     const label = place === 1 ? '1st · Champion' : place === 2 ? '2nd · Runner-Up' : place === 3 ? '3rd · Podium' : `${place}th Place`;
     card.appendChild(createEl('span', 'rank-place', label));
+    card.appendChild(window.createAvatarBadge(p.avatarId, place === 1 ? 'xl' : 'lg'));
     card.appendChild(createEl('h3', 'rank-name', p.nickname));
     card.appendChild(createEl('div', 'rank-score', formatPoints(p.score)));
     card.appendChild(createEl('p', 'rank-stats', `Fooled ${p.fooledCount} · Spotted ${p.truthVotes} truth${p.truthVotes === 1 ? '' : 's'}`));
@@ -1913,6 +2280,15 @@ function bindEvents() {
   document.addEventListener('fullscreenchange', updateFullscreenButton);
   document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
   updateFullscreenButton();
+
+  const homeStartBtn = $('btn-home-start');
+  if (homeStartBtn) {
+    homeStartBtn.addEventListener('click', () => enterHostMode({ resumeSaved: false }));
+  }
+  const homeResumeBtn = $('btn-home-resume');
+  if (homeResumeBtn) {
+    homeResumeBtn.addEventListener('click', () => enterHostMode({ resumeSaved: true }));
+  }
 
   $('btn-mute').addEventListener('click', () => {
     state.muted = !state.muted;
@@ -2002,16 +2378,37 @@ function bindEvents() {
   });
 }
 
-function init() {
-  const restored = loadState();
-  bindEvents();
+function enterHostMode({ resumeSaved = false } = {}) {
+  hostActive = true;
+  try {
+    sessionStorage.setItem(CONFIG.HOST_TAB_SESSION_KEY, '1');
+  } catch (err) {
+    // Ignore sessionStorage errors
+  }
+
+  if (!resumeSaved) {
+    const prevMuted = state.muted;
+    try {
+      localStorage.removeItem(CONFIG.STORAGE_KEY);
+    } catch (err) {
+      // Ignore storage errors
+    }
+    state = createDefaultState();
+    state.muted = prevMuted;
+    if (packsLoaded) {
+      state.selectedPackIds = packCatalog.map((p) => p.packId);
+    }
+    saveState();
+  }
+
   renderJoinQR();
   renderCurrentView();
-  loadPacks();
+  if (!packsLoaded) {
+    loadPacks();
+  }
   initPeer();
 
-  if (restored) {
-    // Give phones a fair reconnection window if host refreshed mid-phase
+  if (resumeSaved) {
     if ((state.phase === PHASES.SUBMIT || state.phase === PHASES.VOTE) && state.currentItem) {
       const remaining = Math.max(10, getRemainingSeconds());
       const handler = state.phase === PHASES.SUBMIT ? startVotePhase : startResultsPhase;
@@ -2025,6 +2422,31 @@ function init() {
     } else if (state.phase !== PHASES.LOBBY) {
       showToast(`Restored room ${state.roomCode}.`);
     }
+  }
+}
+
+function init() {
+  const restored = loadState();
+  bindEvents();
+
+  let sameTab = false;
+  try {
+    sameTab = sessionStorage.getItem(CONFIG.HOST_TAB_SESSION_KEY) === '1';
+  } catch (err) {
+    sameTab = false;
+  }
+
+  if (sameTab && restored) {
+    enterHostMode({ resumeSaved: true });
+    return;
+  }
+
+  renderCurrentView();
+  const resumeBar = $('home-resume-bar');
+  const resumeText = $('home-resume-text');
+  if (resumeBar && resumeText && restored && (state.players.length > 0 || state.phase !== PHASES.LOBBY)) {
+    resumeText.textContent = `Previous room ${state.roomCode} (${state.players.length} player${state.players.length === 1 ? '' : 's'})`;
+    resumeBar.hidden = false;
   }
 }
 
