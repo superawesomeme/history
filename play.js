@@ -633,6 +633,27 @@ function handleHostMessage(msg) {
       break;
     }
 
+    case 'NICKNAME_ACK':
+      activeNickname = msg.nickname || activeNickname;
+      $('lobby-player-name').textContent = activeNickname;
+      $('input-nickname').value = activeNickname;
+      saveSession({
+        roomCode: activeRoomCode,
+        nickname: activeNickname,
+        avatarId: activeAvatarId,
+        joined: true,
+      });
+      closeLobbyNameEditor();
+      showPhoneToast('Nickname updated!');
+      break;
+
+    case 'NICKNAME_ERROR':
+      showLobbyNameError(msg.message || 'Could not update nickname.');
+      $('btn-save-lobby-name').disabled = false;
+      $('btn-save-lobby-name').textContent = 'Save';
+      $('input-lobby-nickname').focus();
+      break;
+
     case 'PLAYER_REMOVED':
       clearConnectTimers();
       connectRetryCount = 0;
@@ -641,6 +662,7 @@ function handleHostMessage(msg) {
       lastSyncState = null;
       currentSubmitKey = '';
       currentVoteKey = '';
+      closeLobbyNameEditor();
       disarmAllResetButtons();
       clearSessionJoined();
       stopLocalTimer();
@@ -648,6 +670,7 @@ function handleHostMessage(msg) {
       $('phone-host-badge').hidden = true;
       $('phone-score-badge').hidden = true;
       setConnectionUI('offline', 'Idle', false);
+      $('input-nickname').value = activeNickname || '';
       renderJoinAvatarPicker();
       showPhoneView('phone-join');
       showJoinError('You were removed from the lobby. Enter the room code if you want to rejoin.');
@@ -663,6 +686,7 @@ function handleHostMessage(msg) {
       lastSyncState = null;
       currentSubmitKey = '';
       currentVoteKey = '';
+      closeLobbyNameEditor();
       disarmAllResetButtons();
       clearSessionJoined();
       stopLocalTimer();
@@ -670,6 +694,7 @@ function handleHostMessage(msg) {
       $('phone-host-badge').hidden = true;
       $('phone-score-badge').hidden = true;
       setConnectionUI('offline', 'Idle', false);
+      $('input-nickname').value = activeNickname || '';
       renderJoinAvatarPicker();
       showPhoneView('phone-join');
       showJoinError('The host closed that room. Enter a new code to join again.');
@@ -873,13 +898,69 @@ function handleLobbyAvatarSelect(avatarId) {
   sendMessage({ type: 'UPDATE_AVATAR', playerId, avatarId: activeAvatarId });
 }
 
+function showLobbyNameError(message) {
+  const errEl = $('lobby-name-error');
+  if (!errEl) return;
+  if (!message) {
+    errEl.hidden = true;
+    errEl.textContent = '';
+    return;
+  }
+  errEl.textContent = message;
+  errEl.hidden = false;
+}
+
+function openLobbyNameEditor() {
+  const form = $('form-lobby-nickname');
+  const input = $('input-lobby-nickname');
+  const btn = $('btn-lobby-edit-name');
+  const saveBtn = $('btn-save-lobby-name');
+  if (!form || !input || !btn || !saveBtn) return;
+
+  input.value = activeNickname;
+  showLobbyNameError('');
+  saveBtn.disabled = false;
+  saveBtn.textContent = 'Save';
+  form.hidden = false;
+  btn.setAttribute('aria-expanded', 'true');
+  input.focus();
+  input.select();
+}
+
+function closeLobbyNameEditor() {
+  const form = $('form-lobby-nickname');
+  const btn = $('btn-lobby-edit-name');
+  const saveBtn = $('btn-save-lobby-name');
+  if (form) form.hidden = true;
+  showLobbyNameError('');
+  if (saveBtn) {
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'Save';
+  }
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+
 function applyStateSync(sync) {
   if (sync.player) {
     $('phone-score-badge').hidden = false;
     $('phone-score-badge').textContent = `${sync.player.score.toLocaleString('en-GB')} pts`;
-    activeNickname = sync.player.nickname || activeNickname;
-    if (typeof sync.player.avatarId === 'string' && window.isValidAvatarId(sync.player.avatarId)) {
+    let sessionDirty = false;
+    if (sync.player.nickname && sync.player.nickname !== activeNickname) {
+      activeNickname = sync.player.nickname;
+      $('input-nickname').value = activeNickname;
+      sessionDirty = true;
+    }
+    if (typeof sync.player.avatarId === 'string' && window.isValidAvatarId(sync.player.avatarId) && sync.player.avatarId !== activeAvatarId) {
       activeAvatarId = sync.player.avatarId;
+      sessionDirty = true;
+    }
+    if (sessionDirty) {
+      saveSession({
+        roomCode: activeRoomCode,
+        nickname: activeNickname,
+        avatarId: activeAvatarId,
+        joined: true,
+      });
     }
   }
 
@@ -902,6 +983,7 @@ function applyStateSync(sync) {
       break;
 
     case 'SUBMIT': {
+      closeLobbyNameEditor();
       currentVoteKey = '';
       const submitKey = `${sync.currentRound}:${sync.headline || ''}`;
       const isNewSubmitRound = submitKey !== currentSubmitKey;
@@ -932,6 +1014,7 @@ function applyStateSync(sync) {
     }
 
     case 'VOTE': {
+      closeLobbyNameEditor();
       currentSubmitKey = '';
       const options = Array.isArray(sync.options) ? sync.options : [];
       const voteKey = `${sync.currentRound}:${sync.votedOptionId || ''}:${options.map((o) => o.id).join(',')}`;
@@ -951,6 +1034,7 @@ function applyStateSync(sync) {
     }
 
     case 'RESULTS':
+      closeLobbyNameEditor();
       currentSubmitKey = '';
       currentVoteKey = '';
       stopLocalTimer();
@@ -982,6 +1066,7 @@ function applyStateSync(sync) {
       break;
 
     case 'GAMEOVER':
+      closeLobbyNameEditor();
       currentSubmitKey = '';
       currentVoteKey = '';
       stopLocalTimer();
@@ -1284,6 +1369,48 @@ function bindEvents() {
     handleResetTap($('btn-remote-reset-gameover'), 'New Room');
   });
 
+  const editNameBtn = $('btn-lobby-edit-name');
+  if (editNameBtn) {
+    editNameBtn.addEventListener('click', () => {
+      if ($('form-lobby-nickname').hidden) {
+        openLobbyNameEditor();
+      } else {
+        closeLobbyNameEditor();
+      }
+    });
+  }
+
+  const cancelNameBtn = $('btn-cancel-lobby-name');
+  if (cancelNameBtn) {
+    cancelNameBtn.addEventListener('click', closeLobbyNameEditor);
+  }
+
+  const lobbyNameForm = $('form-lobby-nickname');
+  if (lobbyNameForm) {
+    lobbyNameForm.addEventListener('submit', (evt) => {
+      evt.preventDefault();
+      const nick = sanitizeNickname($('input-lobby-nickname').value);
+      if (nick.length < CONFIG.MIN_NICKNAME_LENGTH || nick.length > CONFIG.MAX_NICKNAME_LENGTH) {
+        showLobbyNameError(`Nickname must be ${CONFIG.MIN_NICKNAME_LENGTH}–${CONFIG.MAX_NICKNAME_LENGTH} characters.`);
+        $('input-lobby-nickname').focus();
+        return;
+      }
+      if (nick === activeNickname) {
+        closeLobbyNameEditor();
+        return;
+      }
+      showLobbyNameError('');
+      $('btn-save-lobby-name').disabled = true;
+      $('btn-save-lobby-name').textContent = 'Saving…';
+      const sent = sendMessage({ type: 'UPDATE_NICKNAME', playerId, nickname: nick });
+      if (!sent) {
+        showLobbyNameError('Not connected to the TV right now — try again in a second.');
+        $('btn-save-lobby-name').disabled = false;
+        $('btn-save-lobby-name').textContent = 'Save';
+      }
+    });
+  }
+
   function leaveCurrentRoom() {
     const wasConnected = Boolean(conn && conn.open);
     shouldAutoReconnect = false;
@@ -1291,12 +1418,14 @@ function bindEvents() {
     lastSyncState = null;
     currentSubmitKey = '';
     currentVoteKey = '';
+    closeLobbyNameEditor();
     disarmAllResetButtons();
     clearSessionJoined();
     stopLocalTimer();
     $('phone-host-badge').hidden = true;
     $('phone-score-badge').hidden = true;
     setConnectionUI('offline', 'Idle', false);
+    $('input-nickname').value = activeNickname || '';
     renderJoinAvatarPicker();
     showPhoneView('phone-join');
 

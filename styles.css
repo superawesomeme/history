@@ -2735,6 +2735,44 @@ body.play-page {
   display: flex;
   align-items: center;
   gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+#lobby-player-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.phone-edit-name-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+  background: var(--white);
+}
+
+.lobby-name-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.lobby-name-input-row {
+  display: flex;
+  gap: 0.4rem;
+  align-items: stretch;
+}
+
+.lobby-name-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.45rem 0.65rem;
+  font-size: 1rem;
+  min-height: 44px;
+}
+
+.lobby-name-input-row .btn {
+  min-height: 44px;
+  flex-shrink: 0;
 }
 
 /* --------------------------------------------------------------------------

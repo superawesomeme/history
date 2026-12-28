@@ -993,6 +993,9 @@ function handlePlayerMessage(conn, msg) {
     case 'UPDATE_AVATAR':
       handleUpdateAvatar(conn, msg);
       break;
+    case 'UPDATE_NICKNAME':
+      handleUpdateNickname(conn, msg);
+      break;
     case 'LEAVE':
       handleLeave(conn);
       break;
@@ -1102,6 +1105,52 @@ function handleUpdateAvatar(conn, msg) {
   saveState();
   renderLobbyPlayers();
   broadcastStateSync();
+}
+
+function handleUpdateNickname(conn, msg) {
+  if (state.phase !== PHASES.LOBBY) {
+    sendDirect(conn, {
+      type: 'NICKNAME_ERROR',
+      message: 'You can only change your nickname in the lobby.',
+    });
+    return;
+  }
+
+  const playerId = connToPlayer.get(conn) || msg.playerId;
+  const player = playerId ? getPlayerById(playerId) : null;
+  if (!player) return;
+
+  const rawNick = typeof msg.nickname === 'string' ? msg.nickname.trim().replace(/\s+/g, ' ') : '';
+  if (rawNick.length < CONFIG.MIN_NICKNAME_LENGTH || rawNick.length > CONFIG.MAX_NICKNAME_LENGTH) {
+    sendDirect(conn, {
+      type: 'NICKNAME_ERROR',
+      message: `Nickname must be ${CONFIG.MIN_NICKNAME_LENGTH}–${CONFIG.MAX_NICKNAME_LENGTH} characters.`,
+    });
+    return;
+  }
+
+  const nickNorm = rawNick.toLowerCase();
+  const conflict = state.players.find((p) => p.playerId !== playerId && p.nickname.toLowerCase() === nickNorm);
+  if (conflict) {
+    sendDirect(conn, {
+      type: 'NICKNAME_ERROR',
+      message: 'That nickname is already taken in this room.',
+    });
+    return;
+  }
+
+  if (player.nickname === rawNick) {
+    sendDirect(conn, { type: 'NICKNAME_ACK', nickname: player.nickname });
+    return;
+  }
+
+  const oldNick = player.nickname;
+  player.nickname = rawNick;
+  saveState();
+  renderLobbyPlayers();
+  broadcastStateSync();
+  sendDirect(conn, { type: 'NICKNAME_ACK', nickname: player.nickname });
+  showToast(`${oldNick} changed their name to ${rawNick}.`);
 }
 
 function removePlayerFromLobby(targetPlayerId) {

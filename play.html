@@ -103,7 +103,26 @@
           <div class="phone-identity-row">
             <span id="lobby-player-avatar"></span>
             <h2 id="lobby-player-name" class="phone-title">Player</h2>
+            <button id="btn-lobby-edit-name" type="button" class="btn btn-sm btn-ghost phone-edit-name-btn" aria-expanded="false" aria-controls="form-lobby-nickname">Edit Name</button>
           </div>
+          <form id="form-lobby-nickname" class="lobby-name-form" hidden novalidate>
+            <div class="lobby-name-input-row">
+              <input
+                id="input-lobby-nickname"
+                class="phone-input lobby-name-input"
+                type="text"
+                autocomplete="nickname"
+                maxlength="12"
+                minlength="2"
+                placeholder="New nickname"
+                aria-label="New nickname"
+                required
+              >
+              <button id="btn-save-lobby-name" type="submit" class="btn btn-sm btn-primary">Save</button>
+              <button id="btn-cancel-lobby-name" type="button" class="btn btn-sm btn-ghost">Cancel</button>
+            </div>
+            <div id="lobby-name-error" class="phone-alert phone-alert--error" hidden role="alert"></div>
+          </form>
           <p class="phone-sub">Room <strong id="lobby-room-code" style="font-family: var(--font-mono);">----</strong> — <span id="lobby-status-copy">eyes on the TV while everyone joins. The host will press Start when ready.</span></p>
         </div>
 
