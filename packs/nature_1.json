@@ -1,0 +1,256 @@
+{
+  "packId": "nature_1",
+  "title": "Nature 1",
+  "items": [
+    {
+      "headline": "Wombats bewilder biologists by defending territory with neatly shaped _______ poo",
+      "answer": "cube-shaped",
+      "explanation": "Wombats are the only known mammals to produce six-sided droppings, depositing up to a hundred tidy cubes each night onto rocks and logs to mark boundaries. Rather than passing through a square orifice, the firm faeces are shaped inside the final section of the intestine, where varying elasticity moulds flat faces."
+    },
+    {
+      "headline": "Sea otters prevent drifting apart while sleeping by holding _______",
+      "answer": "hands",
+      "explanation": "Floating on their backs across chilly North Pacific kelp beds, sea otters often form tight social groups called rafts. To avoid floating away from companions in ocean currents, pairs link front paws together—and sometimes wrap long fronds of kelp around their torsos like natural harbour mooring ropes."
+    },
+    {
+      "headline": "Herring communicate in pitch darkness at sea by emitting frantic _______",
+      "answer": "farts",
+      "explanation": "Marine biologists studying shoaling fish discovered that Atlantic and Pacific herring produce high-pitched bursts of bubbles from their swim bladders that escape straight through the rear end. These underwater 'fast repetitive ticks' peak at night and help huge shoals stick together without alerting larger deaf predators like some sharks."
+    },
+    {
+      "headline": "Sloths risk their lives climbing down tall trees once a week just to _______",
+      "answer": "poo",
+      "explanation": "Three-toed sloths spend nearly their whole lives high in the canopy, yet every week they make an exhausting descent to the forest floor to defecate and bury the pile. Scientists believe the dangerous commute nourishes resident moth colonies living in sloth fur, which in turn fertilise camouflage algae."
+    },
+    {
+      "headline": "Mantis shrimp punch prey so violently that collapsing bubbles flash with brief _______",
+      "answer": "light",
+      "explanation": "Smasher mantis shrimp accelerate club-like front limbs underwater faster than a .22 calibre bullet. The shockwave momentarily boils surrounding water into a tiny cavitation bubble that implodes with temperatures rivaling the Sun's surface, unleashing a crisp flash of sonoluminescence and stunning crabs before impact even lands."
+    },
+    {
+      "headline": "Koala joeys stay healthy by eating a special soft lunch of mother's _______",
+      "answer": "poo",
+      "explanation": "Eucalyptus leaves are toxic and stubbornly fibrous, so newborn koalas lack the gut bacteria required to digest them safely. Around twenty-two weeks old, joeys feast on pap—a nutrient-rich paste passed straight from their mother's caecum that seeds their digestive tract with the microbes needed for adult life."
+    },
+    {
+      "headline": "Pigeons shocked ornithologists by accurately distinguishing paintings by Picasso and _______",
+      "answer": "Monet",
+      "explanation": "In a 1995 Japanese behavioural experiment, researchers trained pigeons to peck levers in return for seeds when shown artworks by Pablo Picasso or Claude Monet. Remarkably, the birds successfully categorised brand-new works by both artists they had never seen before—and even coped when paintings were turned upside down."
+    },
+    {
+      "headline": "Male bowerbirds win mates by staging bright blue piles of stolen _______",
+      "answer": "plastic",
+      "explanation": "Native to Australia and New Guinea, satin bowerbirds weave tidy twin-walled twig avenues decorated exclusively with vivid sapphire objects. Historically males gathered iridescent beetle wings, flowers, and berries, yet modern birds eagerly raid garden campsites for bottle caps, clothes pegs, and drinking straws to dazzle passing females."
+    },
+    {
+      "headline": "Octopuses avoid tangled tentacles by giving each arm its own mini _______",
+      "answer": "brain",
+      "explanation": "Roughly two-thirds of an octopus's neurons reside inside its eight arms rather than its central head. Each limb can independently taste, grasp, solve simple mazes, and recoil from danger—even for a short while after detaching from the body—effectively letting the animal operate as a coordinated committee."
+    },
+    {
+      "headline": "Sharks predate the evolutionary arrival of both Saturn's rings and _______",
+      "answer": "trees",
+      "explanation": "Fossilised shark scales date back roughly 450 million years, placing cartilaginous fish in Earth's oceans millions of years before the first woody forests evolved on land around 350 million years ago. They have quietly survived five global mass extinctions—including the asteroid impact that ended the dinosaurs."
+    },
+    {
+      "headline": "Corpse flowers trick pollinators into flying inside by smelling strongly of _______",
+      "answer": "rotting flesh",
+      "explanation": "Towering up to three metres tall, Indonesia's titan arum blooms rarely and unpredictably for only forty-eight hours. As its giant maroon spathe unfolds, the flower heats its central spire to human body temperature to broadcast waves of sulphur-rich stench, luring carrion beetles and flesh flies expecting a feast."
+    },
+    {
+      "headline": "Horned lizards scare off hungry coyotes by squirting streams of _______ from their eyes",
+      "answer": "blood",
+      "explanation": "When cornered by canine predators, certain species of North American horned lizard dramatically raise blood pressure inside their head sinuses until tiny capillaries rupture. A bright crimson jet shoots more than a metre straight into the attacker's mouth, packing a foul taste that sends coyotes gagging away."
+    },
+    {
+      "headline": "Crows hold furious lifelong grudges and pass descriptions of rude humans to _______",
+      "answer": "their chicks",
+      "explanation": "In famous University of Washington mask experiments, biologists briefly trapped and banded wild crows while wearing distinctive rubber faces. Years later, not only did the original birds dive-bomb anyone wearing that mask, completely young crows who had never been caught joined in the scolding chorus."
+    },
+    {
+      "headline": "Greenland sharks cruise icy Arctic waters so slowly they live past _______ years old",
+      "answer": "400",
+      "explanation": "Radiocarbon dating of eye lens proteins revealed that the sluggish Greenland shark is the longest-lived vertebrate ever discovered. Growing less than a centimetre per year in near-freezing depths, females do not even reach sexual maturity until roughly age 150—meaning individuals alive today swam before the Great Fire of London."
+    },
+    {
+      "headline": "Pistol shrimp stun drifting minnows by snapping one oversized claw to create a _______",
+      "answer": "shockwave",
+      "explanation": "Measuring barely five centimetres long, the snapping shrimp shuts a specialised claw hinge with lightning speed, ejecting a water jet fast enough to collapse a loud cavitation bubble. The blast registers past 200 decibels—loud enough to interfere with submarine sonar—and drops nearby small fish instantly."
+    },
+    {
+      "headline": "Squirrels accidentally plant millions of oak trees each year simply because they _______",
+      "answer": "forget them",
+      "explanation": "Eastern grey squirrels scatter-hoard thousands of acorns across shallow woodland pits every autumn rather than keeping one central pantry. Despite sharp spatial memory, busy squirrels fail to reclaim a huge share of buried nuts, effectively acting as nature's most industrious and forgetful forestry team."
+    },
+    {
+      "headline": "Hairy frogs defend themselves in combat by snapping their own toes into bone _______",
+      "answer": "claws",
+      "explanation": "Found in Central African streams, Trichobatrachus robustus possesses a startling anatomical defence worthy of comic books. When grabbed by predators, the amphibian deliberately fractures terminal finger bones so razor-sharp tips pierce straight through its skin, retracting quietly back beneath tissue once danger passes."
+    },
+    {
+      "headline": "Giant sequoias rely on periodic forest _______ to burst open their toughest cones",
+      "answer": "fires",
+      "explanation": "Towering California sequoia groves evolved tough, tannin-rich bark up to sixty centimetres thick that shields trunks from flames. Heat from low-intensity blazes dries and pops stubborn resin-sealed cones while clearing crowded brush and leaving nutrient-rich ash beds ideal for sprouting seedlings."
+    },
+    {
+      "headline": "Vultures cool themselves down during scorching heatwaves by pooping on their _______",
+      "answer": "legs",
+      "explanation": "Storks and New World vultures practise urohidrosis, deliberately dribbling watery uric acid straight down their bare shins. As the mixture evaporates in hot sunshine, it pulls heat swiftly away from dense blood vessels near the skin—and provides a bonus white coating of mild antiseptic protection."
+    },
+    {
+      "headline": "Tardigrades survive the frozen vacuum of space by curling into dried specks called _______",
+      "answer": "tuns",
+      "explanation": "Microscopic 'water bears' flourish inside damp mosses across Earth, yet tolerate extremes that destroy almost every other animal. When deprived of water, they expel nearly all body moisture and curl into suspended animation, enduring fierce radiation, crushing ocean trenches, boiling heat, and low-Earth orbit."
+    },
+    {
+      "headline": "Male lyrebirds woo females by perfectly mimicking rival birds, camera shutters, and _______",
+      "answer": "chainsaws",
+      "explanation": "Australia's superb lyrebird boasts the most complex vocal syrinx among songbirds, allowing it to echo astonishingly faithful sound effects from its surroundings. Naturalists have recorded forest males seamlessly imitating barking dogs, car alarms, ringtones, clicking lenses, and distant forestry machinery during courtship displays."
+    },
+    {
+      "headline": "Wood frogs survive frozen northern winters by letting their hearts stop and bodies fill with _______",
+      "answer": "antifreeze",
+      "explanation": "As autumn temperatures plunge across Alaska and Canada, North American wood frogs pump tremendous bursts of glucose into cells while up to seventy per cent of their body water freezes solid. Lacking pulse or breath for months, the icy amphibians quietly thaw out each spring and hop straight to breeding ponds."
+    },
+    {
+      "headline": "Bananas are botanically classified as true _______ while strawberries are not",
+      "answer": "berries",
+      "explanation": "In strict botany, a berry develops from a single flower's ovary with seeds tucked inside the fleshy interior—a club including bananas, tomatoes, aubergines, and cucumbers. Strawberries, raspberries, and blackberries carry their tiny seed-bearing fruits on the outside, making them aggregate or accessory fruits instead."
+    },
+    {
+      "headline": "Flamingos turn bubblegum pink strictly because their muddy diet bursts with _______",
+      "answer": "algae",
+      "explanation": "Chicks hatch covered in soft grey or white fluff before gradually transforming into vivid scarlet adults over two to three years. Tiny brine shrimp and blue-green algae carry abundant carotenoid pigments; once broken down in the bird's liver, those dyes tint growing feathers, legs, and beaks."
+    },
+    {
+      "headline": "Platypuses surprise scientists by glowing eerie blue-green when placed under _______",
+      "answer": "UV light",
+      "explanation": "Already famous for duck bills, otter tails, egg-laying, and venomous ankle spurs on males, Australia's platypus stunned museum researchers in 2020 with another oddity. Under ultraviolet illumination, its normally brown waterproof fur fluoresces a vivid cyan glow—a rare trait shared with very few mammals."
+    },
+    {
+      "headline": "Honeybees communicate exact distances to nectar patches by performing a _______",
+      "answer": "waggle dance",
+      "explanation": "Back inside a pitch-dark hive, returning forager bees run tight figure-of-eight loops while vibrating their abdomens energetically. The angle of the straight central run matches the flower's direction relative to the Sun, while duration communicates mileage—allowing hive-mates to fly directly to distant blossoms."
+    },
+    {
+      "headline": "Mimic octopuses escape sharks by folding arms to impersonate toxic flatfish and _______",
+      "answer": "sea snakes",
+      "explanation": "Discovered off Sulawesi in 1998, Thaumoctopus mimicus changes colour, texture, and swimming posture in seconds depending on the approaching predator. Threatened by damselfish, it tucks six arms down a burrow and waves two striped limbs in opposing directions to convincingly portray a venomous banded sea krait."
+    },
+    {
+      "headline": "Whale falls turn barren deep-sea mud into bustling reefs feeding weird _______ worms",
+      "answer": "bone-eating",
+      "explanation": "When a massive whale dies and sinks kilometres to the abyssal floor, its skeleton supports decades of bizarre deep-sea life. Feathery pink creatures called Osedax—nicknamed zombie worms—lack mouths and stomachs entirely, secreting acid through root-like tendrils to dissolve whale bone and harvest locked fats."
+    },
+    {
+      "headline": "Male seahorses stun the animal kingdom by carrying developing babies inside a belly _______",
+      "answer": "pouch",
+      "explanation": "During an elaborate floating courtship dance, female seahorses transfer dozens or hundreds of unfertilised eggs into a watertight brood sac along the male's abdomen. The father fertilises them internally, regulates water salinity, supplies oxygen, and undergoes rhythmic contractions to deliver fully formed miniature fry."
+    },
+    {
+      "headline": "Naked mole rats virtually never get cancer and feel almost no burn from _______",
+      "answer": "chilli peppers",
+      "explanation": "Hairless subterranean rodents from East Africa live in underground colonies structured much like termite nests, led by a single breeding queen. Lacking certain pain-signalling nerve transmitters, they march unfazed through acid and capsaicin—and routinely survive past thirty years inside oxygen-starved tunnels."
+    },
+    {
+      "headline": "A single giant honey fungus in Oregon quietly sprawls wider than _______",
+      "answer": "1,600 football pitches",
+      "explanation": "Known informally as the Humongous Fungus, an underground Armillaria ostoyae mycelium in Malheur National Forest spans nearly four square miles beneath the soil. Genetically confirmed as a single living organism estimated at over 2,400 years old, it eclipses blue whales and redwoods in sheer subterranean area."
+    },
+    {
+      "headline": "Peregrine falcons pull off hunting dives faster than a _______ racing on a track",
+      "answer": "Formula 1 car",
+      "explanation": "During dramatic vertical stoops aimed at pigeons or ducks, peregrine falcons fold their wings tight into streamlined teardrops and hit speeds past 240 mph. Special cone-shaped baffles inside their nostrils divert fierce air pressure so the birds can still breathe comfortably while hurtling downward."
+    },
+    {
+      "headline": "Archerfish knock unsuspecting beetles off overhanging twigs by spitting jets of _______",
+      "answer": "water",
+      "explanation": "Cruising quiet mangrove streams in Southeast Asia, archerfish lock eyes on insects clinging up to two metres above the surface. Pressing their tongue against a grooved roof of the mouth, they shoot brisk, accurately aimed streams—even adjusting aim automatically for optical light refraction across the waterline."
+    },
+    {
+      "headline": "Humpback whales trap dizzy schools of krill inside spiraling rings of rising _______",
+      "answer": "bubbles",
+      "explanation": "Working together in choreographed pods, humpbacks dive underneath fish shoals and swim upwards in shrinking circles while blowing curtains of dense air fizz from their blowholes. Confused herring pack nervously into a tight silver ball before the whales surge straight up through the centre with mouths wide open."
+    },
+    {
+      "headline": "Cuckoo chicks hijack foster nests by pushing every rival egg overboard using a hollow _______",
+      "answer": "back",
+      "explanation": "Common cuckoos lay eggs matching the speckles of host species like reed warblers, often hatching days earlier than genuine nestmates. Barely hours old, blind, and featherless, the intruder manoeuvres sibling eggs into a temporary saucer-like dip between its shoulder blades and shoves them cleanly over the rim."
+    },
+    {
+      "headline": "Arctic reindeer eyeballs dramatically shift colour in winter from golden yellow to deep _______",
+      "answer": "blue",
+      "explanation": "Beneath relentless polar twilight, reindeer eyes adjust structurally by packing collagen fibres tighter inside the reflective layer behind the retina. This seasonal switch boosts light sensitivity up to a thousand times, letting caribou spot faint lichen beneath snow and faint predators against white horizons."
+    },
+    {
+      "headline": "Beavers accidentally build giant wetland homes detectable even from _______",
+      "answer": "space",
+      "explanation": "Satellite imagery scanning northern Alberta in 2007 revealed an astonishing 850-metre curved dam stretching across marshland inside Wood Buffalo National Park. Maintained tirelessly by generations of North American beavers since roughly the 1970s, the massive timber wall is clearly visible to Earth-observing satellites."
+    },
+    {
+      "headline": "Lychee-sized flying squirrels glide farther than an entire _______ between forest trunks",
+      "answer": "football pitch",
+      "explanation": "Rather than true flapping flight, nocturnal gliding squirrels unfold a furry membrane called the patagium stretched snugly between wrists and ankles. Steering smoothly with flat bushy tails acting like rudders, large Southeast Asian species effortlessly soar past ninety metres across deep mountain canopies."
+    },
+    {
+      "headline": "Male giraffes check if females are ready to mate by tasting their _______",
+      "answer": "urine",
+      "explanation": "Like horses, big cats, and antelopes, giraffes rely on a specialised sensory patch in the roof of the mouth called the Jacobson's organ. A bull nudges a cow gently, catches a sample on his lips, and curls his nose upward in a distinctive grimace known as the flehmen response to analyse hormone signals."
+    },
+    {
+      "headline": "Electric eels generate shock blasts strong enough to power a brief pulse of _______ volts",
+      "answer": "860",
+      "explanation": "Native to murky South American riverbeds, electric knifefish—not true eels—dedicate nearly eighty per cent of their long bodies to stacked biological battery cells called electrocytes. Firing them synchronously unleashes startling electrical jolts that stun fish instantly and discourage hungry caimans."
+    },
+    {
+      "headline": "Turritopsis dohrnii earned the title immortal jellyfish by reversing back into a _______",
+      "answer": "polyp",
+      "explanation": "Whenever injured, starved, or stressed by warming seas, this tiny Mediterranean jellyfish pulls off a cellular reset called transdifferentiation. Its adult bell sinks quietly downward and transforms old specialised cells back into a youthful colonial stage—effectively restarting its entire life cycle anew."
+    },
+    {
+      "headline": "Koalas baffle police forensics because their fingertip prints almost match _______",
+      "answer": "humans",
+      "explanation": "Through remarkable convergent evolution driven by gripping slippery eucalyptus twigs, koalas developed swirled ridges and loops on their palms practically indistinguishable from human fingerprints—even under an electron microscope. Crime scene technicians in Australia have joked about marsupials confusing careless burglary scenes."
+    },
+    {
+      "headline": "Albatrosses nap comfortably mid-flight while crossing thousands of miles of open _______",
+      "answer": "ocean",
+      "explanation": "Boasting the widest wingspan of any living bird at over three metres, wandering albatrosses exploit ocean wind shear to glide effortlessly for hours without flapping. Brain-wave sensors show seabirds literally shut down one cerebral hemisphere at a time, snoozing for seconds while steering on autopilot."
+    },
+    {
+      "headline": "Bombardier beetles repel hungry toads by blasting boiling noxious _______ from their abdomens",
+      "answer": "spray",
+      "explanation": "Inside twin rear storage chambers, bombardier beetles keep hydroquinone and hydrogen peroxide separated until danger strikes. Mixing both chemicals inside a reinforced combustion tube triggers an explosive exothermic hiss fired at 100 degrees Celsius—complete with rapid machine-gun-like pulsing that saves the beetle's life."
+    },
+    {
+      "headline": "Saguaro cacti grow so leisurely that their first iconic arm waits roughly _______ years",
+      "answer": "75",
+      "explanation": "Towering icons of the Sonoran Desert, giant saguaros expand like pleated accordions after rare monsoon downpours to soak up tonnes of water. Young cacti spend decades shorter than a toddler; most wait past half a century to sprout their signature side branches and live comfortably past 150 years."
+    },
+    {
+      "headline": "Star-nosed moles sniff out earthworms faster than a human _______",
+      "answer": "blink",
+      "explanation": "Sports-coated in twenty-two wiggly pink fleshy appendages packed with over 25,000 ultra-sensitive touch receptors, the marsh-dwelling mole samples underground soil in under a quarter of a second. It is officially the fastest mammalian forager recorded, deciding and swallowing wriggling prey in roughly 230 milliseconds."
+    },
+    {
+      "headline": "Pando in Utah looks like a forest of 47,000 aspens but is really a single _______",
+      "answer": "root system",
+      "explanation": "Growing gracefully across 106 acres of Fishlake National Forest, every golden quaking aspen trunk in Pando shares identical DNA and turns autumn hues simultaneously. Weighing an estimated 6,000 metric tonnes, this colossal clonal organism began sprouting shortly after the last Ice Age retreated."
+    },
+    {
+      "headline": "Penguins keep eggs off lethal Antarctic ice by balancing them atop padded _______",
+      "answer": "feet",
+      "explanation": "During brutal sixty-below polar blizzards, male emperor penguins tuck a single fragile egg directly onto the warm tops of their webbed toes, draping a thick feathered brood pouch down like a duvet. Fathers fast standing together for two solid months while mothers hunt out at sea."
+    },
+    {
+      "headline": "Shoebill storks terrify safari visitors with a call mimicking rapid _______",
+      "answer": "machine-gun fire",
+      "explanation": "Standing past a metre tall inside East African papyrus swamps, the prehistoric-looking shoebill communicates with partners by slamming its gigantic clogged beak together. The hollow echoing clatter sounds eerily like heavy automatic bursts rebounding sharply across the misty wetlands."
+    },
+    {
+      "headline": "Dandelion seeds cruise effortlessly over kilometres on tiny swirling _______",
+      "answer": "vortex rings",
+      "explanation": "Rather than floating like solid mini parachutes, feathery dandelion pappus bristles remain deliberately ninety per cent empty air. Physics cameras revealed airflow slips between slender filaments to spin a hovering low-pressure swirl right above the crown, keeping seeds aloft roughly four times more efficiently than solid discs."
+    }
+  ]
+}

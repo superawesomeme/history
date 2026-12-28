@@ -1,0 +1,256 @@
+{
+  "packId": "technology_1",
+  "title": "Technology 1",
+  "items": [
+    {
+      "headline": "Cambridge scientists invented the first live webcam solely to monitor a _______",
+      "answer": "coffee pot",
+      "explanation": "In 1991, researchers inside Cambridge University's Trojan Room grew furious walking down several flights of stairs only to find an empty glass carafe. They rigged a spare greyscale camera taking three snapshots a minute over the local network—and soon broadcast it online to millions worldwide until 2001."
+    },
+    {
+      "headline": "The very first computer 'bug' logged in 1947 was literally a trapped _______",
+      "answer": "moth",
+      "explanation": "While Grace Hopper's engineering team debugged the towering Harvard Mark II electromechanical computer, operators pulled a dead insect wedged inside Relay #70. They taped the unlucky creature straight into the daily paper logbook beside a cheeky note declaring it the 'first actual case of bug being found'."
+    },
+    {
+      "headline": "Early QWERTY typewriters slowed typists down deliberately to stop mechanical _______",
+      "answer": "jamming",
+      "explanation": "Inventor Christopher Latham Sholes realised closely paired common letters caused swinging metal typebars to collide and tangle inside 1870s machines. By scattering frequent combinations across opposite rows, keys struck more cleanly—locking in an awkward layout humanity still stubbornly taps on glass smartphones."
+    },
+    {
+      "headline": "Apollo 11 lunar lander computers ran safely on less memory than a modern _______",
+      "answer": "toaster",
+      "explanation": "NASA's hand-woven rope-core Apollo Guidance Computer packed roughly 72 kilobytes of read-only memory and 4 kilobytes of RAM. Remarkably, a modern USB charger chip or basic singing birthday card holds vastly greater processing muscle than the box that steered Neil Armstrong and Buzz Aldrin onto the Sea of Tranquillity."
+    },
+    {
+      "headline": "First electronic computer mouse built by Douglas Engelbart had a carved body of _______",
+      "answer": "wood",
+      "explanation": "Unveiled at the famous 1968 'Mother of All Demos', the original pointing prototype sat inside a chunky pine shell housing two perpendicular metal wheels underneath and a single red click button atop. Engineers nicknamed it a mouse simply because its trailing cable stuck out behind like a tail."
+    },
+    {
+      "headline": "Nuclear launch codes for US minuteman missiles supposedly stayed set to _______ for years",
+      "answer": "eight zeroes",
+      "explanation": "According to former launch officer Bruce Blair, Strategic Air Command worried complex passwords might slow emergency retaliation during the 1960s and 1970s. Despite mandatory mechanical safeties requiring two officers to turn keys simultaneously, crews quietly kept permissive action lock dials aligned straight to 00000000."
+    },
+    {
+      "headline": "Bluetooth wireless tech carries the name of a medieval Danish king famed for uniting _______",
+      "answer": "tribes",
+      "explanation": "Tenth-century monarch Harald 'Bluetooth' Gormsson knitted feuding Danish and Norwegian factions together peacefully—inspiring Intel engineer Jim Kardach to pick the cheeky temporary codename for unifying competing PC and mobile links. The iconic jagged rune logo literally merges Harald's ancient Nordic initials."
+    },
+    {
+      "headline": "Nintendo originally operated as a nineteenth-century Kyoto factory producing _______",
+      "answer": "playing cards",
+      "explanation": "Founded in 1889 by craftsman Fusajiro Yamauchi, Nintendo built its earliest fortune painting crisp hand-crafted hanafuda decks before experimenting wildly with love hotels, instant rice, and taxi fleets during the 1960s. Only after pivoting into toys and arcades did Donkey Kong transform it into a global giant."
+    },
+    {
+      "headline": "First digital photograph ever scanned in 1957 showed a researcher's newborn _______",
+      "answer": "son",
+      "explanation": "Using an experimental drum scanner at the US National Bureau of Standards, computer pioneer Russell Kirsch converted a square print of his three-month-old baby boy Walden into 30,976 tiny black-and-white pixels. That fuzzy 176-by-176 grid sparked every satellite map, medical scan, and selfie camera since."
+    },
+    {
+      "headline": "US Navy pilots saved millions developing durable flight gear after discovering bubble wrap began as _______",
+      "answer": "wallpaper",
+      "explanation": "In 1957, engineers Alfred Fielding and Marc Chavannes sealed two dimpled shower curtains together hoping to market hip textured plastic wall coverings for modern homes. When decorators ignored the squeaky sheets, the inventors briefly pitched greenhouse insulation before discovering delicate IBM computers loved the cushioning."
+    },
+    {
+      "headline": "Early email spam got its name directly from a chaotic British comedy sketch by _______",
+      "answer": "Monty Python",
+      "explanation": "In a classic 1970 Flying Circus cafe skit, loud Vikings drown out every menu question by chanting the brand name of tinned luncheon meat endlessly. Early Usenet internet moderators exasperated by users flooding chatrooms with repetitive junk messages adopted the joke label forever."
+    },
+    {
+      "headline": "Samsung began business in 1938 exporting dried fish, local fruit, and _______",
+      "answer": "noodles",
+      "explanation": "Long before sleek OLED televisions and folding phones, founder Lee Byung-chull launched Samsung Trading Co. in Taegu as a modest forty-person grocery exporter shipping Korean provisions to Manchuria. Post-war expansion swept through textiles, sugar refining, and insurance before electronics entered the portfolio in 1969."
+    },
+    {
+      "headline": "Sony briefly had to cancel a 1998 camcorder because night-vision mode saw straight through _______",
+      "answer": "thin clothes",
+      "explanation": "Sony's Handycam included an infrared 'NightShot' sensor capable of filming pitch-dark rooms. Tech hobbyists swiftly discovered daylight wavelengths combined with lightweight dark swimwear or synthetic shirts made garments appear eerily translucent on tape—forcing Sony to tweak the hardware filter and disable daytime infrared."
+    },
+    {
+      "headline": "First domain name ever registered on the public internet belonged to a firm making _______",
+      "answer": "computers",
+      "explanation": "On 15 March 1985, a Massachusetts manufacturer called Symbolics claimed symbolics.com months before titans like Apple, IBM, or Xerox even bothered securing web addresses. Still preserved online today as an internet museum artefact, the quirky dot-com predates the World Wide Web itself by four years."
+    },
+    {
+      "headline": "Internet historians debunked the myth that the 404 web error came from a missing CERN _______",
+      "answer": "office room",
+      "explanation": "Urban legend insists Tim Berners-Lee housed the web's central server inside Room 404, yet the real team confirmed no such office existed. HTTP's designers neatly grouped status responses into numbered bands where the 400s signalled client errors, picking 04 simply as the fourth slot meaning file not found."
+    },
+    {
+      "headline": "Early GPS receivers intentionally scrambled civilian accuracy so enemies could not guide _______",
+      "answer": "missiles",
+      "explanation": "When America opened military satellites for commercial navigation in the 1980s, a deliberate wobble called Selective Availability degraded civilian maps to roughly 100 metres off target. President Bill Clinton switched the scrambling off permanently in May 2000, instantly sharpening car sat-navs tenfold overnight."
+    },
+    {
+      "headline": "IBM once shipped a massive 1956 hard drive holding just five megabytes—requiring a _______ to load",
+      "answer": "forklift",
+      "explanation": "Weighing over one tonne and towering larger than two commercial refrigerators, the RAMAC 305 spun fifty giant twenty-four-inch magnetic platters inside a noisy steel cabinet. Businesses rented the monster for roughly $3,200 a month—at a time when one ordinary holiday snap would eat half its capacity."
+    },
+    {
+      "headline": "First commercial mobile telephone call in 1973 rang a rival executive straight from a _______ street corner",
+      "answer": "Manhattan",
+      "explanation": "Standing outside a New York hotel holding a chunky Motorola brick prototype weighing over a kilogram, engineer Martin Cooper gleefully dialled Joel Engel at Bell Labs on 3 April 1973. Boasting calmly that he was ringing from a real handheld portable phone, he sparked the mobile revolution in one cheeky prank."
+    },
+    {
+      "headline": "Japanese inventors built a clever 1990s digital pet whose strict owners literally cried over _______",
+      "answer": "Tamagotchi",
+      "explanation": "Released by Bandai in 1996, the tiny egg-shaped keychain beeped relentlessly demanding digital snacks, games, and toilet cleanups. Schools worldwide swiftly confiscated the plastic distractions after pupils hid beneath desks nursing dying pixels—triggering mock online graveyards for neglected pets."
+    },
+    {
+      "headline": "NASA designers gave Apollo astronaut Neil Armstrong boots built using sturdy _______ fabric",
+      "answer": "metal mesh",
+      "explanation": "Every ounce counted lifting crews skyward, yet lunar dust felt sharper than crushed volcanic glass. Outer overshoes wore woven stainless-steel straps over thick silicone soles with deep horizontal treads—leaving iconic ribbed footprints expected to survive untouched on the airless Moon for millions of years."
+    },
+    {
+      "headline": "Original PlayStation only existed after Nintendo abruptly ditched a joint partnership with _______",
+      "answer": "Sony",
+      "explanation": "During the early 1990s, Sony engineers built a CD-ROM add-on prototype for the Super Nintendo—only for Nintendo to publicly announce a surprise rival deal with Philips the very next morning at CES 1991. Humiliated, Sony bosses ordered Ken Kutaragi to build a standalone console instead, reshaping gaming history."
+    },
+    {
+      "headline": "First transatlantic telephone call in 1927 connected London and New York by bouncing _______ across the ocean",
+      "answer": "radio waves",
+      "explanation": "Decades before thick undersea fibre-optic cables existed, callers shouted across a scratchy shortwave wireless link costing roughly £15 for three minutes—equivalent to hundreds today. Weather static and solar storms interrupted conversations constantly, earning the pioneering service plenty of impatient shouts."
+    },
+    {
+      "headline": "Barcode lines actually read the empty _______ between stripes rather than the black bars",
+      "answer": "white spaces",
+      "explanation": "When IBM and inventor Norman Joseph Woodland perfected supermarket UPC scanners inspired by drawing Morse code in Miami beach sand, light sensors measured reflected brightness rather than dark ink alone. Both alternating light gaps and dark stripes together encode crisp binary digit patterns read cleanly at any angle."
+    },
+    {
+      "headline": "Victorian critics seriously warned passengers' lungs might burst aboard steam trains passing _______ mph",
+      "answer": "thirty",
+      "explanation": "During the landmark 1829 Rainhill Trials held between Liverpool and Manchester, George Stephenson's winning locomotive Rocket hauled loaded carriages at a blistering 30 mph. Sceptical commentators had previously warned rapid speeds might suffocate travellers or derail eyes—until cheering crowds lined the tracks."
+    },
+    {
+      "headline": "First ever commercial MP3 player hit shelves in 1998 holding barely _______ songs",
+      "answer": "eight",
+      "explanation": "Released by South Korean firm Saehan before the iPod existed, the boxy MPMan F10 packed 32 megabytes of flash memory—barely half an hour of music. Uploading fresh tracks required plugging into a hefty printer port, yet the sleek pocket box triggered an audio revolution that ended Discman dominance."
+    },
+    {
+      "headline": "Concorde's distinctive droop nose tilted sharply downward solely so pilots could see the _______",
+      "answer": "runway",
+      "explanation": "Built to slice smoothly past Mach 2, the Anglo-French supersonic jet approached landings at such a steep nose-high angle that its sharp aerodynamic snout blocked the tarmac completely. Clever hydraulics lowered the front cone up to 12.5 degrees on final descent before locking it sleekly upward for cruise."
+    },
+    {
+      "headline": "Wikipedia's earliest test edit famously said simply: _______",
+      "answer": "Hello World",
+      "explanation": "When Jimmy Wales and Larry Sanger opened the free collaborative encyclopaedia on 15 January 2001, the landmark first line typed onto the homepage echoed classic beginner coding tradition. Originally conceived merely as a quick feeder sandbox for their slower peer-reviewed Nupedia project, it eclipsed Nupedia inside weeks."
+    },
+    {
+      "headline": "Microwave ovens were invented purely by accident when radar tubes melted a pocket _______",
+      "answer": "chocolate bar",
+      "explanation": "In 1945, self-taught Raytheon engineer Percy Spencer stood beside an active magnetron transmitter testing radar components and noticed his peanut-cluster treat turning gooey inside his trouser pocket. Curious, he placed unpopped corn kernels and a raw egg beside the emitter—the egg promptly exploded in a colleague's face."
+    },
+    {
+      "headline": "Early touchscreen prototypes worked clumsily using invisible grids of crisscrossed _______ beams",
+      "answer": "infrared",
+      "explanation": "Built at Britain's Royal Radar Establishment by E.A. Johnson in 1965 for air-traffic controllers, early capacitive screens could only sense simple single taps. Subsequent 1970s terminals lined sturdy bezels with tiny glowing diodes and sensors that calculated coordinates wherever a finger broke invisible light paths."
+    },
+    {
+      "headline": "Nokia originally launched in 1865 as a Finnish riverside mill grinding _______",
+      "answer": "wood pulp",
+      "explanation": "Named after the dark Nokianvirta river beside its earliest plant, the company manufactured paper, Wellington rubber boots, bicycle tyres, and insulated telegraph cables for more than a century. Only after merging electronics divisions in the 1980s did sturdy indestructible mobile phones turn Nokia into a household icon."
+    },
+    {
+      "headline": "The 'Ctrl+Alt+Delete' reboot shortcut was intended as a temporary private button by _______",
+      "answer": "IBM engineers",
+      "explanation": "During frantic 1981 IBM PC development, programmer David Bradley wanted a quick keyboard reset without unplugging test rigs every five minutes. He picked three awkward keys impossible to press accidentally with one hand—never imagining Bill Gates would later sigh wishing it had been a single button."
+    },
+    {
+      "headline": "First spacewalk cable nearly trapped astronaut Alexei Leonov after his puffy suit _______",
+      "answer": "ballooned",
+      "explanation": "Floating gracefully outside Voskhod 2 in March 1965, Soviet cosmonaut Leonov realised vacuum pressure had inflated his stiff spacesuit so rigidly he could not squeeze back through the narrow airlock hatch. Staying remarkably calm, he bled precious oxygen straight out into space to shrink his suit enough to dive inside headfirst."
+    },
+    {
+      "headline": "Amazon originally traded under the quirky provisional company name _______",
+      "answer": "Cadabra",
+      "explanation": "Jeff Bezos registered his fledgling Seattle online bookstore in 1994 inspired by the magician's chant 'abracadabra'—until his own lawyer misheard it over the telephone as 'cadaver'. Realising shoppers probably hated buying books from a dead body, Bezos flipped through a dictionary and chose Earth's largest river."
+    },
+    {
+      "headline": "Early Kodak camera owners never loaded film—they posted the whole camera back stuffed with _______",
+      "answer": "100 photos",
+      "explanation": "George Eastman democratised photography in 1888 with a simple wooden box stamped with the slogan 'You press the button, we do the rest'. Once finished snapping, families mailed the entire gadget to Rochester, New York, receiving crisp printed circles and a freshly reloaded camera weeks later."
+    },
+    {
+      "headline": "Swedish inventor Lars Magnus Ericsson originally hated cars—and wired roadside phones onto _______",
+      "answer": "telegraph poles",
+      "explanation": "In 1905, Ericsson's early touring car broke down routinely on rural lanes. Rather than trusting noisy mobile gadgets, he packed a long crank telephone attached to two hooked fishing-like poles in the boot, stopping to clip onto bare overhead country lines whenever he needed rescue."
+    },
+    {
+      "headline": "The iconic '@' symbol survived into email purely because programmer Ray Tomlinson liked its _______",
+      "answer": "rareness",
+      "explanation": "Searching his Model 33 Teletype keyboard in 1971 for a character unlikely to appear inside ordinary usernames or computer titles, Tomlinson tapped the sleepy commercial accounting symbol meaning 'at a rate of'. Overnight, an almost forgotten typewriter key became the defining punctuation mark of modern life."
+    },
+    {
+      "headline": "Japanese high-speed Shinkansen nose cone engineers reshaped bullet trains by copying a diving _______",
+      "answer": "kingfisher",
+      "explanation": "Early sleek trains blasted deafening sonic booms whenever emerging from narrow concrete tunnels at 170 mph. Birdwatching chief engineer Eiji Nakatsu noticed river kingfishers sliced straight into water without splashing—rebuilding the Shinkansen front into a long beak-like bill that cut noise and slashed electricity use."
+    },
+    {
+      "headline": "First electronic wristwatch needed two hands to read because its red LED screen burned _______",
+      "answer": "battery life",
+      "explanation": "Unveiled by Hamilton in 1972 at a jaw-dropping luxury price equivalent to a small car, the Pulsar glowed sci-fi crimson only after pressing a side button for roughly a second. Leaving the hungry diodes illuminated continuously would drain its chunky silver-oxide batteries inside a single hour."
+    },
+    {
+      "headline": "Google's iconic first server rack was bolted snugly together using colourful _______",
+      "answer": "Lego bricks",
+      "explanation": "As Stanford PhD students Larry Page and Sergey Brin stacked bulky low-cost hard drives inside a cramped campus room in 1996, money stayed scarce. Wanting a cheap, expandable ventilation frame capable of swapping extra drives effortlessly, they clicked together a rainbow tower of plastic building blocks."
+    },
+    {
+      "headline": "Early aircraft black boxes are painted bright fluorescent _______ so recovery teams can spot them",
+      "answer": "orange",
+      "explanation": "Despite the enduring nickname 'black box'—likely borrowed from wartime British radar casing slang—modern flight data recorders gleam high-visibility safety tangerine. Built inside armoured titanium shells surviving scorching fires and crushing ocean depths, they stand out dramatically among charred metal wreckage."
+    },
+    {
+      "headline": "Early Dayton newspapers ignored the Wright brothers' 1905 test flights because respected astronomers called flight _______",
+      "answer": "impossible",
+      "explanation": "Throughout 1904 and 1905, editors in Ohio shrugged off locals describing Orville and Wilbur circling pastures for half an hour at a time, influenced by eminent scholars declaring heavier-than-air machines absurd. The brothers finally silenced doubters with dazzling 1908 public exhibition flights in France and Virginia."
+    },
+    {
+      "headline": "The very first banner advert flashed onto HotWired in 1994 boldly challenged readers to _______",
+      "answer": "click here",
+      "explanation": "Bought by telecom giant AT&T for a reported $30,000, the stark black rectangle splashed rainbow lettering asking 'Have you ever clicked your mouse right here? You will.' Nearly half of all visitors curiously clicked it—achieving a staggering 44 per cent click-through rate modern advertisers can only dream of."
+    },
+    {
+      "headline": "Post-it Notes failed totally for five years because Spencer Silver accidentally invented a glue that _______",
+      "answer": "barely stuck",
+      "explanation": "Hunting for super-strong aerospace adhesive in 1968, the 3M chemist cooked up bizarre microscopic spheres that gripped paper lightly yet peeled cleanly without tearing. His frustrated choir colleague Art Fry realised the quirky smear stopped bookmarks sliding out of church hymnals—spawning a yellow desk staple."
+    },
+    {
+      "headline": "NASA lost a $125 million Mars orbiter in 1999 because engineers forgot to convert imperial pounds into _______",
+      "answer": "newtons",
+      "explanation": "One team at Lockheed Martin output thruster calculations using familiar American pound-force units, while Jet Propulsion Laboratory navigators assumed standard metric SI values. The Mars Climate Orbiter sliced far too deeply through the Martian upper atmosphere and burned up spectacularly on arrival."
+    },
+    {
+      "headline": "First underground railway in London originally ran noisy steam locomotives vented through hidden _______",
+      "answer": "fake houses",
+      "explanation": "When the Metropolitan Line steamed beneath Victorian streets in 1863, choking coal smoke swirled around crowded stations. Engineers knocked down inner blocks at Leinster Gardens in Bayswater and erected spotless hollow Georgian facades complete with painted windows strictly to conceal open smoke-ventilation shafts."
+    },
+    {
+      "headline": "Early CD discs were sized to hold 74 minutes specifically so Beethoven's _______ fit cleanly without cuts",
+      "answer": "Ninth Symphony",
+      "explanation": "While Sony and Philips argued over exact plastic disc dimensions around 1980, Sony executive Norio Ohga insisted no listener should ever flip a disc halfway through Herbert von Karajan's famous conducting recording. Slightly widening the format from 11.5 to 12 centimetres secured musical history inside digital grooves."
+    },
+    {
+      "headline": "The humble modern zip struggled for twenty years because early metal teeth repeatedly _______",
+      "answer": "burst open",
+      "explanation": "Unveiled at Chicago's 1893 World's Fair as a clunky 'clasp locker' for lace-up boots, the device jammed constantly and split embarrassingly at the worst moment. Only after Swedish-American engineer Gideon Sundback refined interlocking hook scoops in 1913 did rubber galoshes and flying suits adopt it widely."
+    },
+    {
+      "headline": "Apple's very first corporate logo didn't show a fruit—it depicted Isaac Newton sitting under a _______",
+      "answer": "tree",
+      "explanation": "Illustrated like a detailed Victorian woodcut in 1976 by co-founder Ronald Wayne, Apple's debut emblem framed the scientist resting beneath a dangling apple ringed by a poetic Wordsworth quote. Steve Jobs quickly realised it shrunk terribly onto small computer badges and commissioned the crisp rainbow-striped silhouette."
+    },
+    {
+      "headline": "First automated cash machine installed in Enfield in 1967 used paper vouchers soaked in mildly _______ ink",
+      "answer": "radioactive",
+      "explanation": "Scottish inventor John Shepherd-Barron built Barclays' pioneering Hole-in-the-Wall dispenser years before plastic magnetic stripes existed. Customers slid single-use cheques lightly treated with carbon-14 isotopes through the slot—harmlessly radioactive enough for an internal detector to verify genuine paper and pay out £10."
+    },
+    {
+      "headline": "Early floppy disks really were floppy—and measured a whopping _______ inches wide",
+      "answer": "eight",
+      "explanation": "IBM introduced flexible magnetic sheets sealed inside flimsy cardboard jackets in 1971 holding a mere 80 kilobytes of data—roughly one low-resolution icon today. Subsequent shrunk versions dropped to 5.25 inches and finally stiff 3.5-inch plastics, forever preserving the tiny 'Save' icon across modern software."
+    }
+  ]
+}

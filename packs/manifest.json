@@ -1,0 +1,64 @@
+{
+  "packs": [
+    {
+      "packId": "christmas_1",
+      "title": "Christmas 1",
+      "file": "packs/christmas_1.json",
+      "description": "Festive blunders, Yuletide bans, carols, and quirky seasonal history."
+    },
+    {
+      "packId": "ancient_world_1",
+      "title": "Ancient World 1",
+      "file": "packs/ancient_world_1.json",
+      "description": "Egypt, Rome, Greece, Mesopotamia, and empires before 476 AD."
+    },
+    {
+      "packId": "nature_1",
+      "title": "Nature 1",
+      "file": "packs/nature_1.json",
+      "description": "Bizarre wildlife, extreme habitats, curious plants, and natural wonders."
+    },
+    {
+      "packId": "technology_1",
+      "title": "Technology 1",
+      "file": "packs/technology_1.json",
+      "description": "Early computing, telecom mishaps, space engineering, and odd gadgets."
+    },
+    {
+      "packId": "sports_1",
+      "title": "Sports 1",
+      "file": "packs/sports_1.json",
+      "description": "Olympic oddities, bizarre rules, pitch invasions, and sporting blunders."
+    },
+    {
+      "packId": "literature_1",
+      "title": "Literature 1",
+      "file": "packs/literature_1.json",
+      "description": "Eccentric authors, censored classics, literary hoaxes, and publishing quirks."
+    },
+    {
+      "packId": "tv_and_film_1",
+      "title": "TV and Film 1",
+      "file": "packs/tv_and_film_1.json",
+      "description": "Cinema mishaps, BBC curiosities, low-budget props, and studio secrets."
+    },
+    {
+      "packId": "food_and_drink_1",
+      "title": "Food and Drink 1",
+      "file": "packs/food_and_drink_1.json",
+      "description": "Strange banquets, kitchen accidents, wartime rations, and tipple history."
+    },
+    {
+      "packId": "kings_and_queens_1",
+      "title": "Kings and Queens 1",
+      "file": "packs/kings_and_queens_1.json",
+      "description": "Medieval, Renaissance, and modern monarchs behaving remarkably oddly."
+    },
+    {
+      "packId": "science_1",
+      "title": "Science 1",
+      "file": "packs/science_1.json",
+      "description": "Unusual experiments, astronomy surprises, chemistry quirks, and medical firsts."
+    }
+  ]
+}

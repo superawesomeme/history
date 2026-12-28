@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>The Best is History — Player Controller</title>
+  <meta name="description" content="Mobile player controller for joining and playing The Best is History bluffing-trivia party game.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23E62329' stroke='%23111114' stroke-width='6'/%3E%3Ctext x='32' y='45' font-family='Arial Black,Impact,sans-serif' font-size='38' font-weight='900' text-anchor='middle' fill='%23FFE500'%3EH%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=JetBrains+Mono:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="play-page">
+  <div class="phone-shell">
+    <header class="phone-header">
+      <h1 class="phone-brand">The Best is History</h1>
+      <div class="phone-header-right">
+        <span id="phone-score-badge" class="phone-score-badge" hidden>0 pts</span>
+        <span id="phone-conn-pill" class="phone-conn-pill phone-conn-pill--offline">
+          <span class="phone-conn-dot" aria-hidden="true"></span>
+          <span id="phone-conn-text">Idle</span>
+        </span>
+      </div>
+    </header>
+
+    <div id="phone-reconnect-banner" class="reconnect-banner" hidden role="status" aria-live="polite">
+      <span id="phone-reconnect-text">Reconnecting to the TV host…</span>
+      <button id="btn-retry-connect" type="button" class="btn btn-sm btn-ink">Retry Now</button>
+    </div>
+
+    <main class="phone-main">
+      <!-- ==================== JOIN VIEW ==================== -->
+      <section id="phone-join" class="phone-view" aria-label="Join a room">
+        <div class="phone-card phone-card--cyan">
+          <span class="label-kicker label-kicker--ink" style="align-self: flex-start;">Press Pass</span>
+          <h2 class="phone-title">Join the Newsroom</h2>
+          <p class="phone-sub">Enter the 4-letter code shown on the TV screen and choose your nickname.</p>
+        </div>
+
+        <form id="form-join" class="phone-card" novalidate>
+          <div class="field-group">
+            <label for="input-room-code" class="field-label">Room Code</label>
+            <input
+              id="input-room-code"
+              class="phone-input phone-input--code"
+              type="text"
+              inputmode="text"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              maxlength="4"
+              placeholder="ABCD"
+              required
+            >
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="input-nickname" class="field-label">Nickname</label>
+              <span class="char-counter">2–12 chars</span>
+            </div>
+            <input
+              id="input-nickname"
+              class="phone-input"
+              type="text"
+              autocomplete="nickname"
+              maxlength="12"
+              minlength="2"
+              placeholder="Your name"
+              required
+            >
+          </div>
+
+          <div id="join-error" class="phone-alert phone-alert--error" hidden role="alert"></div>
+
+          <button id="btn-join" type="submit" class="btn btn-primary phone-btn">Join Game →</button>
+        </form>
+      </section>
+
+      <!-- ==================== LOBBY VIEW ==================== -->
+      <section id="phone-lobby" class="phone-view" hidden aria-label="Waiting in lobby">
+        <div class="phone-card phone-card--yellow anim-slam">
+          <span class="label-kicker label-kicker--ink" style="align-self: flex-start;">You're In!</span>
+          <h2 id="lobby-player-name" class="phone-title">Player</h2>
+          <p class="phone-sub">Room <strong id="lobby-room-code" style="font-family: var(--font-mono);">----</strong> — eyes on the TV while everyone joins. The host will press Start when ready.</p>
+        </div>
+
+        <div class="phone-card">
+          <span class="label-kicker label-kicker--cyan" style="align-self: flex-start;">How to Play</span>
+          <p class="phone-sub">1. Read the headline and write a convincing bluff to fill the blank.</p>
+          <p class="phone-sub">2. Vote for the answer you think is actually true — you can't pick your own bluff.</p>
+          <p class="phone-sub">3. Score big for spotting the truth and for every friend fooled by your decoy!</p>
+        </div>
+
+        <div class="phone-footer-action">
+          <button id="btn-leave-room" type="button" class="btn btn-ghost phone-btn" style="font-size: 1.15rem; min-height: 48px;">Leave Room</button>
+        </div>
+      </section>
+
+      <!-- ==================== SUBMIT VIEW ==================== -->
+      <section id="phone-submit" class="phone-view" hidden aria-label="Submit your bluff">
+        <div class="phone-timer-row">
+          <span id="phone-submit-round" class="label-kicker label-kicker--ink">Round 1</span>
+          <div id="phone-submit-timer" class="timer-num">30</div>
+        </div>
+
+        <div class="phone-card">
+          <span id="phone-submit-pack" class="label-kicker label-kicker--cyan" style="align-self: flex-start;">Pack</span>
+          <h2 id="phone-submit-headline" class="headline-text phone-headline">Loading headline…</h2>
+        </div>
+
+        <form id="form-bluff" class="phone-card" novalidate>
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="input-bluff" class="field-label">Your Bluff</label>
+              <span id="bluff-char-count" class="char-counter">0 / 30</span>
+            </div>
+            <input
+              id="input-bluff"
+              class="phone-input"
+              type="text"
+              maxlength="30"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="true"
+              placeholder="Write a sneaky decoy…"
+            >
+          </div>
+
+          <div id="bluff-alert" class="phone-alert" hidden role="alert"></div>
+
+          <button id="btn-submit-bluff" type="submit" class="btn btn-primary phone-btn">Submit Bluff</button>
+        </form>
+
+        <div id="phone-submit-done" class="phone-card phone-card--emerald anim-slam" hidden>
+          <span class="label-kicker label-kicker--ink" style="align-self: flex-start;">Locked In!</span>
+          <h2 class="phone-title">Bluff Filed</h2>
+          <p class="phone-sub">Your decoy is on the desk. Waiting for everyone else to finish…</p>
+          <p id="phone-submitted-preview" class="headline-text" style="font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; background: var(--ink); color: var(--yellow); padding: 0.45rem 0.7rem; border-radius: 4px; align-self: flex-start;"></p>
+        </div>
+      </section>
+
+      <!-- ==================== VOTE VIEW ==================== -->
+      <section id="phone-vote" class="phone-view" hidden aria-label="Vote for the real answer">
+        <div class="phone-timer-row">
+          <span id="phone-vote-round" class="label-kicker label-kicker--ink">Round 1</span>
+          <div id="phone-vote-timer" class="timer-num">30</div>
+        </div>
+
+        <div class="phone-card phone-card--yellow">
+          <span class="label-kicker label-kicker--red" style="align-self: flex-start;">Pick the Truth</span>
+          <h2 id="phone-vote-headline" class="headline-text phone-headline">Loading headline…</h2>
+        </div>
+
+        <div id="phone-vote-alert" class="phone-alert phone-alert--error" hidden role="alert"></div>
+        <div id="phone-vote-list" class="phone-vote-list"></div>
+
+        <div id="phone-vote-done" class="phone-card phone-card--emerald anim-slam" hidden>
+          <span class="label-kicker label-kicker--ink" style="align-self: flex-start;">Vote Cast</span>
+          <h2 class="phone-title">Locked In!</h2>
+          <p id="phone-vote-done-text" class="phone-sub">Eyes on the TV while the rest of the room votes.</p>
+        </div>
+      </section>
+
+      <!-- ==================== RESULTS VIEW ==================== -->
+      <section id="phone-results" class="phone-view" hidden aria-label="Round results">
+        <div id="phone-results-waiting" class="phone-card phone-card--cyan anim-slam">
+          <span class="label-kicker label-kicker--ink" style="align-self: flex-start;">Revealing Now</span>
+          <h2 class="phone-title">Look at the TV!</h2>
+          <p class="phone-sub">The bluffs are being exposed and the real story is about to drop…</p>
+        </div>
+
+        <div id="phone-results-summary" hidden style="display: flex; flex-direction: column; gap: 0.9rem;">
+          <div class="phone-card phone-card--emerald anim-slam">
+            <span class="label-kicker label-kicker--ink" style="align-self: flex-start;">This Round</span>
+            <div id="phone-round-points" class="phone-points-big">+0</div>
+            <p id="phone-round-breakdown" class="phone-sub">Round complete.</p>
+          </div>
+
+          <div class="phone-card phone-card--yellow">
+            <span class="label-kicker label-kicker--ink" style="align-self: flex-start;">Real Answer</span>
+            <h2 id="phone-real-answer" class="headline-text phone-title"></h2>
+            <p id="phone-story-text" class="phone-story-text"></p>
+          </div>
+
+          <p class="phone-sub" style="text-align: center; font-weight: 800;">Waiting for the host to start the next round…</p>
+        </div>
+      </section>
+
+      <!-- ==================== GAME OVER VIEW ==================== -->
+      <section id="phone-gameover" class="phone-view" hidden aria-label="Final result">
+        <div class="phone-card phone-card--yellow anim-slam" style="text-align: center; align-items: center;">
+          <span class="label-kicker label-kicker--red">Final Edition</span>
+          <h2 id="phone-final-rank" class="phone-title" style="font-size: 2.6rem;">1st Place</h2>
+          <div id="phone-final-score" class="phone-points-big">0 pts</div>
+          <p id="phone-final-message" class="phone-sub">Check the TV screen for the full podium and awards!</p>
+        </div>
+
+        <p class="phone-sub" style="text-align: center; font-weight: 800;">Waiting for the host to hit Play Again or open a new room…</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="play.js"></script>
+</body>
+</html>

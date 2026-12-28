@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Best is History — Host Screen</title>
+  <meta name="description" content="Host screen for The Best is History, a zero-backend multiplayer bluffing-trivia party game built in a bold modern tabloid style.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23E62329' stroke='%23111114' stroke-width='6'/%3E%3Ctext x='32' y='45' font-family='Arial Black,Impact,sans-serif' font-size='38' font-weight='900' text-anchor='middle' fill='%23FFE500'%3EH%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=JetBrains+Mono:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="host-page">
+  <div class="host-shell">
+    <!-- Global Masthead -->
+    <header class="masthead">
+      <div class="masthead-left">
+        <div class="brand-block">
+          <h1 class="brand-title">The Best is History</h1>
+        </div>
+        <span id="phase-badge" class="edition-tag">Lobby Edition</span>
+      </div>
+
+      <div class="masthead-right">
+        <span id="header-room-pill" class="header-room-pill" hidden>CODE: ----</span>
+        <button id="btn-mute" type="button" class="btn btn-sm btn-ghost" aria-pressed="false" title="Toggle synthesised sound effects">
+          Sound: On
+        </button>
+        <button id="btn-reset-room" type="button" class="btn btn-sm btn-ghost" title="Clear saved game state and open a fresh room">
+          Reset / New Room
+        </button>
+      </div>
+    </header>
+
+    <main class="host-main">
+      <!-- ==================== LOBBY VIEW ==================== -->
+      <section id="view-lobby" class="view-panel" aria-label="Game lobby and setup">
+        <div class="lobby-grid">
+          <!-- Left column: Room code, QR, and connected players -->
+          <div class="lobby-col">
+            <div class="card join-card">
+              <div class="join-hero">
+                <div class="join-code-wrap">
+                  <span class="label-kicker label-kicker--ink">Join on your phone</span>
+                  <p class="join-subtitle">Scan the QR code or enter this 4-letter room code:</p>
+                  <div id="room-code-display" class="room-code-box" aria-live="polite">----</div>
+                </div>
+                <div id="qr-container" class="qr-frame" aria-label="QR code to join this room"></div>
+              </div>
+
+              <div class="join-url-bar">
+                <span id="join-url-display" class="join-url-text">Loading join link…</span>
+                <button id="btn-copy-url" type="button" class="btn btn-sm btn-yellow">Copy Link</button>
+              </div>
+
+              <div class="join-meta-row">
+                <span id="peer-status-badge" class="status-pill status-pill--warn">
+                  <span class="status-dot" aria-hidden="true"></span>
+                  <span id="peer-status-text">Connecting lobby…</span>
+                </span>
+                <span class="label-kicker">2+ players to start</span>
+              </div>
+
+              <div id="peer-error-note" class="peer-error-note" hidden role="alert">
+                <span id="peer-error-text">Unable to reach the multiplayer relay.</span>
+                <button id="btn-retry-peer" type="button" class="btn btn-sm btn-ink">Retry</button>
+              </div>
+            </div>
+
+            <div class="card roster-card">
+              <div class="section-header-row">
+                <h2 class="section-heading">Newsroom Players</h2>
+                <span id="player-count-pill" class="label-kicker label-kicker--cyan">0 Joined</span>
+              </div>
+              <div id="lobby-players-list" class="players-grid" aria-live="polite">
+                <p class="lobby-empty-msg">Waiting for reporters to join on their phones…</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right column: Pack selector, round selector, start button -->
+          <div class="lobby-col">
+            <div class="card setup-card">
+              <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <div class="pack-toolbar">
+                  <div>
+                    <h2 class="section-heading">Story Packs</h2>
+                    <p id="pack-selection-summary" class="pack-summary">Loading headline packs…</p>
+                  </div>
+                  <div class="pack-toolbar-actions">
+                    <button id="btn-packs-all" type="button" class="btn btn-sm btn-yellow">Select All</button>
+                    <button id="btn-packs-none" type="button" class="btn btn-sm btn-ghost">Clear</button>
+                  </div>
+                </div>
+
+                <div id="pack-load-error" class="pack-load-error" hidden role="alert"></div>
+                <div id="pack-chips-container" class="pack-chips-grid" role="group" aria-label="Choose themed trivia packs"></div>
+              </div>
+
+              <div class="setup-footer">
+                <div class="rounds-row">
+                  <span class="rounds-label">Rounds</span>
+                  <div id="round-selector" class="round-pills" role="group" aria-label="Number of rounds">
+                    <button type="button" class="round-pill" data-rounds="3" aria-pressed="false">3</button>
+                    <button type="button" class="round-pill" data-rounds="5" aria-pressed="true">5</button>
+                    <button type="button" class="round-pill" data-rounds="7" aria-pressed="false">7</button>
+                    <button type="button" class="round-pill" data-rounds="10" aria-pressed="false">10</button>
+                  </div>
+                </div>
+
+                <div class="start-action-row">
+                  <span id="start-hint" class="start-hint">Need at least 2 players and 1 pack.</span>
+                  <button id="btn-start-game" type="button" class="btn btn-primary btn-start-tv" disabled>
+                    Start Game →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SUBMIT PHASE ==================== -->
+      <section id="view-submit" class="view-panel" hidden aria-label="Bluff submission phase">
+        <div class="phase-top-bar">
+          <div class="phase-meta-left">
+            <span id="submit-pack-badge" class="label-kicker label-kicker--cyan">Pack</span>
+            <span id="submit-round-badge" class="label-kicker label-kicker--ink">Round 1 of 5</span>
+          </div>
+          <div class="timer-wrap">
+            <div class="timer-track" aria-hidden="true">
+              <div id="submit-timer-fill" class="timer-fill"></div>
+            </div>
+            <div id="submit-timer-num" class="timer-num" aria-live="off">30</div>
+          </div>
+          <button id="btn-end-submit" type="button" class="btn btn-sm btn-ghost">End Timer</button>
+        </div>
+
+        <article class="headline-stage-card anim-slam">
+          <span class="label-kicker label-kicker--red">Breaking Headline</span>
+          <h2 id="submit-headline" class="headline-text headline-text-lg">Loading headline…</h2>
+          <p class="submit-prompt-sub">Type a believable bluff on your phone to fill the blank — max 30 characters.</p>
+        </article>
+
+        <div id="submit-status-strip" class="status-strip" aria-live="polite"></div>
+      </section>
+
+      <!-- ==================== VOTE PHASE ==================== -->
+      <section id="view-vote" class="view-panel" hidden aria-label="Voting phase">
+        <div class="phase-top-bar">
+          <div class="phase-meta-left">
+            <span id="vote-pack-badge" class="label-kicker label-kicker--cyan">Pack</span>
+            <span id="vote-round-badge" class="label-kicker label-kicker--ink">Round 1 of 5</span>
+          </div>
+          <div class="timer-wrap">
+            <div class="timer-track" aria-hidden="true">
+              <div id="vote-timer-fill" class="timer-fill"></div>
+            </div>
+            <div id="vote-timer-num" class="timer-num" aria-live="off">30</div>
+          </div>
+          <button id="btn-end-vote" type="button" class="btn btn-sm btn-ghost">End Timer</button>
+        </div>
+
+        <article class="headline-stage-card headline-stage-card--compact">
+          <span class="label-kicker label-kicker--red">Spot the Real Story</span>
+          <h2 id="vote-headline" class="headline-text headline-text-md">Loading headline…</h2>
+        </article>
+
+        <div id="vote-cards-grid" class="vote-grid" aria-live="polite"></div>
+        <div id="vote-status-strip" class="status-strip" aria-live="polite"></div>
+      </section>
+
+      <!-- ==================== RESULTS & STORY REVEAL PHASE ==================== -->
+      <section id="view-results" class="view-panel" hidden aria-label="Round results and true story reveal">
+        <div class="phase-top-bar">
+          <div class="phase-meta-left">
+            <span id="results-pack-badge" class="label-kicker label-kicker--cyan">Pack</span>
+            <span id="results-round-badge" class="label-kicker label-kicker--ink">Round 1 Results</span>
+          </div>
+          <div class="results-actions">
+            <button id="btn-skip-reveal" type="button" class="btn btn-sm btn-ghost" hidden>Skip Reveal</button>
+            <button id="btn-next-round" type="button" class="btn btn-primary" hidden>Next Round →</button>
+          </div>
+        </div>
+
+        <article class="headline-stage-card headline-stage-card--compact">
+          <span id="results-kicker" class="label-kicker label-kicker--red">The Reveal</span>
+          <h2 id="results-headline" class="headline-text headline-text-md">Loading headline…</h2>
+        </article>
+
+        <div id="results-no-bluffs" class="no-bluffs-banner" hidden>
+          No bluffs were submitted this round — straight to the real story!
+        </div>
+
+        <div id="results-cards-grid" class="results-grid" aria-live="polite"></div>
+
+        <aside id="story-card" class="story-card" hidden>
+          <span class="label-kicker label-kicker--ink">The True Story</span>
+          <p id="story-explanation" class="story-text"></p>
+        </aside>
+
+        <div class="standings-strip">
+          <div id="results-standings" class="standings-chips"></div>
+          <span id="scoring-key-text" style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; color: var(--yellow);"></span>
+        </div>
+      </section>
+
+      <!-- ==================== GAME OVER VIEW ==================== -->
+      <section id="view-gameover" class="view-panel" hidden aria-label="Final standings">
+        <div class="gameover-banner anim-slam">
+          <h2 class="gameover-title">Special Edition: Final Standings</h2>
+          <p id="gameover-winner-sub" class="gameover-winner-sub">Champion crowned!</p>
+        </div>
+
+        <div id="podium-grid" class="podium-grid"></div>
+        <div id="awards-row" class="awards-row"></div>
+
+        <div class="gameover-actions">
+          <button id="btn-play-again" type="button" class="btn btn-emerald btn-start-tv">Play Again</button>
+          <button id="btn-gameover-new-room" type="button" class="btn btn-yellow btn-start-tv">New Room</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="modal-reset" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-reset-title">
+    <div class="modal-card anim-slam">
+      <h2 id="modal-reset-title" class="modal-title">Reset &amp; Open New Room?</h2>
+      <p class="modal-body">This clears the saved game state, disconnects current players, and generates a brand-new 4-letter room code.</p>
+      <div class="modal-actions">
+        <button id="btn-cancel-reset" type="button" class="btn btn-ghost">Cancel</button>
+        <button id="btn-confirm-reset" type="button" class="btn btn-danger">Start Fresh Room</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transient Toast -->
+  <div id="host-toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="host.js"></script>
+</body>
+</html>
