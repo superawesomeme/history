@@ -6,6 +6,7 @@ A zero-backend, Jackbox-style multiplayer bluffing-trivia party game built with 
 
 - **TV / Host Screen (`index.html`):** Creates a random 4-letter room code using **PeerJS** (`bestishistory-XXXX`), shows a scannable QR code via `qrcodejs`, loads themed story packs dynamically from `packs/manifest.json`, runs the authoritative game loop, and plays optional synthesised Web Audio API sound effects.
 - **Player Controller (`play.html`):** Mobile-first phone screen with `?code=` auto-fill, persistent `playerId` stored in `localStorage`, automatic reconnection after phone sleep/lock, exact-match rejection prompts, and self-vote prevention.
+- **Remote Host (First Player):** The first player to join a room automatically receives **Remote Host** controls on their phone (story packs, rounds, **Start Game**, **End Timer**, **Skip Reveal**, **Next Round**, **Play Again**, **Reset Room**, and **TV Sound** toggle). If they leave during the lobby, host control hands off automatically to the next player.
 - **Uppercase Tabloid Equality:** Headlines, official answers, and player submissions are stored in normal case in JSON and runtime state, then uppercased strictly via CSS so bluffs and the real answer always look identical.
 
 ## File Structure
@@ -29,6 +30,11 @@ python3 -m http.server 8000
 Then open `http://localhost:8000/index.html` on the TV/laptop and scan the QR code (or open `play.html?code=ABCD`) on 2+ phones.
 
 To publish on **GitHub Pages**, push this repository and enable **Settings → Pages → Deploy from a branch (`main`, `/ (root)`)**. No build step is required.
+
+## Fullscreen & Connection Troubleshooting
+
+- **Fullscreen:** Click **Fullscreen** in the TV masthead or the expand icon in the phone header. On iPhone Safari (which restricts the web Fullscreen API), tap **Share → Add to Home Screen** for a full-screen layout.
+- **Phones Stuck Connecting:** Both host and player pages use **PeerJS** with multiple STUN servers plus EU/US TURN relays (UDP & TCP). If a phone on the same Wi-Fi still cannot connect, pause **VPN by Google** or any active VPN/Private DNS and tap **Join Game** again.
 
 ## Configuration
 

@@ -34,6 +34,18 @@ const CONFIG = {
   ICE_SERVERS: [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun2.l.google.com:19302' },
+    { urls: 'stun:stun.cloudflare.com:3478' },
+    {
+      urls: [
+        'turn:eu-0.turn.peerjs.com:3478',
+        'turn:eu-0.turn.peerjs.com:3478?transport=tcp',
+        'turn:us-0.turn.peerjs.com:3478',
+        'turn:us-0.turn.peerjs.com:3478?transport=tcp',
+      ],
+      username: 'peerjs',
+      credential: 'peerjsp',
+    },
   ],
 
   PLAYER_COLOURS: [
@@ -241,6 +253,7 @@ let revealedOptionIds = new Set();
 function createDefaultState() {
   return {
     roomCode: generateRoomCode(),
+    hostPlayerId: null, // First player to join gets remote host control
     selectedPackIds: [],
     hasExplicitPackSelection: false,
     totalRounds: CONFIG.DEFAULT_ROUNDS,
@@ -277,21 +290,28 @@ function loadState() {
     if (!saved || typeof saved !== 'object' || !saved.roomCode) return false;
 
     const fresh = createDefaultState();
+    const players = Array.isArray(saved.players)
+      ? saved.players.map((p) => ({
+          playerId: String(p.playerId),
+          nickname: String(p.nickname),
+          score: Number(p.score) || 0,
+          colourIndex: Number(p.colourIndex) || 0,
+          connected: false, // Wait for phones to reconnect after reload
+          fooledCount: Number(p.fooledCount) || 0,
+          truthVotes: Number(p.truthVotes) || 0,
+          exactMatches: Number(p.exactMatches) || 0,
+        }))
+      : [];
+    const savedHostId = saved.hostPlayerId ? String(saved.hostPlayerId) : null;
+    const validHostId = savedHostId && players.some((p) => p.playerId === savedHostId)
+      ? savedHostId
+      : (players[0] ? players[0].playerId : null);
+
     state = {
       ...fresh,
       ...saved,
-      players: Array.isArray(saved.players)
-        ? saved.players.map((p) => ({
-            playerId: String(p.playerId),
-            nickname: String(p.nickname),
-            score: Number(p.score) || 0,
-            colourIndex: Number(p.colourIndex) || 0,
-            connected: false, // Wait for phones to reconnect after reload
-            fooledCount: Number(p.fooledCount) || 0,
-            truthVotes: Number(p.truthVotes) || 0,
-            exactMatches: Number(p.exactMatches) || 0,
-          }))
-        : [],
+      hostPlayerId: validHostId,
+      players,
       selectedPackIds: Array.isArray(saved.selectedPackIds) ? saved.selectedPackIds : [],
       usedHeadlineKeys: Array.isArray(saved.usedHeadlineKeys) ? saved.usedHeadlineKeys : [],
       exactMatchPlayers: Array.isArray(saved.exactMatchPlayers) ? saved.exactMatchPlayers : [],
@@ -308,6 +328,17 @@ function loadState() {
 
 function getPlayerById(playerId) {
   return state.players.find((p) => p.playerId === playerId) || null;
+}
+
+function ensureHostPlayer() {
+  if (state.players.length === 0) {
+    state.hostPlayerId = null;
+    return null;
+  }
+  const current = state.hostPlayerId ? getPlayerById(state.hostPlayerId) : null;
+  if (current) return current;
+  state.hostPlayerId = state.players[0].playerId;
+  return state.players[0];
 }
 
 function getConnectedPlayers() {
@@ -367,6 +398,7 @@ async function loadPacks() {
     saveState();
     renderPackChips();
     updateStartButtonState();
+    broadcastStateSync();
   } catch (err) {
     console.error('Failed to load packs:', err);
     packsLoaded = false;
@@ -503,7 +535,12 @@ function initPeer() {
 
   try {
     peer = new window.Peer(peerId, {
-      config: { iceServers: CONFIG.ICE_SERVERS },
+      pingInterval: 5000,
+      config: {
+        iceServers: CONFIG.ICE_SERVERS,
+        sdpSemantics: 'unified-plan',
+        iceCandidatePoolSize: 4,
+      },
     });
   } catch (err) {
     setPeerStatus('err', 'Relay error', `Could not start multiplayer lobby: ${err.message}`);
@@ -566,12 +603,7 @@ function schedulePeerRetry(reason) {
 }
 
 function handleIncomingConnection(conn) {
-  conn.on('data', (msg) => {
-    if (!msg || typeof msg !== 'object') return;
-    handlePlayerMessage(conn, msg);
-  });
-
-  conn.on('close', () => {
+  const markDisconnected = () => {
     const pid = connToPlayer.get(conn);
     connToPlayer.delete(conn);
     if (pid && connections.get(pid) === conn) {
@@ -581,10 +613,31 @@ function handleIncomingConnection(conn) {
         player.connected = false;
         saveState();
         renderCurrentView();
+        broadcastStateSync();
         checkPhaseAutoAdvance();
       }
     }
+  };
+
+  if (conn.peerConnection && typeof conn.peerConnection.addEventListener === 'function') {
+    conn.peerConnection.addEventListener('iceconnectionstatechange', () => {
+      if (conn.peerConnection && conn.peerConnection.iceConnectionState === 'failed') {
+        markDisconnected();
+        try {
+          conn.close();
+        } catch (err) {
+          // Ignore close errors
+        }
+      }
+    });
+  }
+
+  conn.on('data', (msg) => {
+    if (!msg || typeof msg !== 'object') return;
+    handlePlayerMessage(conn, msg);
   });
+
+  conn.on('close', markDisconnected);
 
   conn.on('error', (err) => {
     console.warn('Player connection error:', err);
@@ -603,12 +656,23 @@ function sendToPlayer(playerId, payload) {
 }
 
 function sendDirect(conn, payload) {
-  if (conn && conn.open) {
+  if (!conn) return;
+  if (conn.open) {
     try {
       conn.send(payload);
     } catch (err) {
       // Ignore send errors
     }
+    return;
+  }
+  if (typeof conn.once === 'function') {
+    conn.once('open', () => {
+      try {
+        conn.send(payload);
+      } catch (err) {
+        // Ignore queued send errors
+      }
+    });
   }
 }
 
@@ -618,9 +682,11 @@ function broadcastStateSync() {
   });
 }
 
-// Anti-cheat: never expose isTruth or authorIds during SUBMIT or VOTE
+// Anti-cheat: never expose isTruth or authorIds during SUBMIT or VOTE (even to Remote Host)
 function buildPlayerSyncPayload(playerId) {
   const player = getPlayerById(playerId);
+  const hostPlayer = state.hostPlayerId ? getPlayerById(state.hostPlayerId) : null;
+  const isRemoteHost = Boolean(state.hostPlayerId && state.hostPlayerId === playerId);
   const base = {
     type: 'STATE_SYNC',
     roomCode: state.roomCode,
@@ -628,6 +694,11 @@ function buildPlayerSyncPayload(playerId) {
     currentRound: state.currentRound,
     totalRounds: state.totalRounds,
     remainingSec: getRemainingSeconds(),
+    isRemoteHost,
+    hostNickname: hostPlayer ? hostPlayer.nickname : null,
+    muted: Boolean(state.muted),
+    playerCount: state.players.length,
+    connectedCount: getConnectedPlayers().length,
     player: player
       ? {
           playerId: player.playerId,
@@ -638,11 +709,36 @@ function buildPlayerSyncPayload(playerId) {
       : null,
   };
 
-  if (state.phase === PHASES.SUBMIT && state.currentItem) {
+  if (state.phase === PHASES.LOBBY && isRemoteHost) {
+    base.hostControls = {
+      packsLoaded,
+      totalRounds: state.totalRounds,
+      minPlayers: CONFIG.MIN_PLAYERS,
+      canStart: packsLoaded && state.selectedPackIds.length > 0 && state.players.length >= CONFIG.MIN_PLAYERS,
+      packs: packCatalog.map((p) => ({
+        packId: p.packId,
+        title: p.title,
+        count: p.items.length,
+        selected: state.selectedPackIds.includes(p.packId),
+      })),
+      players: state.players.map((p) => ({
+        nickname: p.nickname,
+        connected: p.connected,
+        isHost: p.playerId === state.hostPlayerId,
+      })),
+    };
+  } else if (state.phase === PHASES.SUBMIT && state.currentItem) {
     base.packTitle = state.currentItem.packTitle;
     base.headline = state.currentItem.headline;
     base.hasSubmitted = Boolean(state.submissions[playerId]);
     base.submittedText = state.submissions[playerId] || '';
+    if (isRemoteHost) {
+      base.submitProgress = {
+        submitted: Object.keys(state.submissions).length,
+        total: state.players.length,
+        connectedTotal: getConnectedPlayers().length,
+      };
+    }
   } else if (state.phase === PHASES.VOTE && state.currentItem) {
     base.packTitle = state.currentItem.packTitle;
     base.headline = state.currentItem.headline;
@@ -653,6 +749,12 @@ function buildPlayerSyncPayload(playerId) {
       isOwnBluff: opt.authorIds.includes(playerId),
     }));
     base.votedOptionId = state.votes[playerId] || null;
+    if (isRemoteHost) {
+      base.voteProgress = {
+        voted: Object.keys(state.votes).length,
+        total: state.players.filter((p) => isPlayerEligibleToVote(p.playerId)).length,
+      };
+    }
   } else if (state.phase === PHASES.RESULTS && state.currentItem) {
     base.revealCompleted = state.revealCompleted;
     if (state.revealCompleted && state.lastRoundResults) {
@@ -691,11 +793,17 @@ function handlePlayerMessage(conn, msg) {
     case 'JOIN':
       handleJoin(conn, msg);
       break;
+    case 'LEAVE':
+      handleLeave(conn);
+      break;
     case 'SUBMIT_BLUFF':
       handleSubmitBluff(conn, msg);
       break;
     case 'SUBMIT_VOTE':
       handleSubmitVote(conn, msg);
+      break;
+    case 'HOST_ACTION':
+      handleHostAction(conn, msg);
       break;
     default:
       break;
@@ -745,6 +853,8 @@ function handleJoin(conn, msg) {
     state.players.push(player);
   }
 
+  ensureHostPlayer();
+
   const prevConn = connections.get(playerId);
   if (prevConn && prevConn !== conn) {
     connToPlayer.delete(prevConn);
@@ -762,9 +872,128 @@ function handleJoin(conn, msg) {
     roomCode: state.roomCode,
     playerId: player.playerId,
     nickname: player.nickname,
+    isRemoteHost: state.hostPlayerId === player.playerId,
   });
-  sendDirect(conn, buildPlayerSyncPayload(player.playerId));
   renderCurrentView();
+  broadcastStateSync();
+}
+
+function handleLeave(conn) {
+  const playerId = connToPlayer.get(conn);
+  connToPlayer.delete(conn);
+  if (!playerId) return;
+
+  if (connections.get(playerId) === conn) {
+    connections.delete(playerId);
+  }
+
+  const player = getPlayerById(playerId);
+  if (!player) return;
+
+  const wasHost = state.hostPlayerId === playerId;
+  if (state.phase === PHASES.LOBBY) {
+    state.players = state.players.filter((p) => p.playerId !== playerId);
+    if (wasHost) {
+      state.hostPlayerId = null;
+      const newHost = ensureHostPlayer();
+      if (newHost) {
+        showToast(`${newHost.nickname} is now the Remote Host.`);
+      }
+    }
+  } else {
+    player.connected = false;
+  }
+
+  saveState();
+  renderCurrentView();
+  broadcastStateSync();
+  checkPhaseAutoAdvance();
+}
+
+function handleHostAction(conn, msg) {
+  const senderId = connToPlayer.get(conn);
+  if (!senderId || !state.hostPlayerId || senderId !== state.hostPlayerId) {
+    return;
+  }
+
+  const action = typeof msg.action === 'string' ? msg.action : '';
+  switch (action) {
+    case 'TOGGLE_PACK':
+      if (state.phase !== PHASES.LOBBY) return;
+      if (typeof msg.packId === 'string' && packCatalog.some((p) => p.packId === msg.packId)) {
+        togglePack(msg.packId);
+      }
+      break;
+    case 'SELECT_ALL_PACKS':
+      if (state.phase !== PHASES.LOBBY) return;
+      state.hasExplicitPackSelection = true;
+      state.selectedPackIds = packCatalog.map((p) => p.packId);
+      saveState();
+      renderPackChips();
+      updateStartButtonState();
+      broadcastStateSync();
+      break;
+    case 'CLEAR_PACKS':
+      if (state.phase !== PHASES.LOBBY) return;
+      state.hasExplicitPackSelection = true;
+      state.selectedPackIds = [];
+      saveState();
+      renderPackChips();
+      updateStartButtonState();
+      broadcastStateSync();
+      break;
+    case 'SET_ROUNDS': {
+      if (state.phase !== PHASES.LOBBY) return;
+      const rounds = Number(msg.rounds);
+      if ([3, 5, 7, 10].includes(rounds)) {
+        state.totalRounds = rounds;
+        saveState();
+        renderRoundPills();
+        updateStartButtonState();
+        broadcastStateSync();
+      }
+      break;
+    }
+    case 'START_GAME':
+      if (state.phase !== PHASES.LOBBY) return;
+      startGame();
+      break;
+    case 'END_SUBMIT':
+      if (state.phase !== PHASES.SUBMIT) return;
+      stopPhaseTimer();
+      startVotePhase();
+      break;
+    case 'END_VOTE':
+      if (state.phase !== PHASES.VOTE) return;
+      stopPhaseTimer();
+      startResultsPhase();
+      break;
+    case 'SKIP_REVEAL':
+      if (state.phase !== PHASES.RESULTS || state.revealCompleted) return;
+      finalizeResultsReveal();
+      break;
+    case 'NEXT_ROUND':
+      if (state.phase !== PHASES.RESULTS || !state.revealCompleted) return;
+      nextRoundOrGameOver();
+      break;
+    case 'PLAY_AGAIN':
+      if (state.phase !== PHASES.GAMEOVER) return;
+      playAgain();
+      break;
+    case 'TOGGLE_MUTE':
+      state.muted = !state.muted;
+      saveState();
+      $('btn-mute').textContent = state.muted ? 'Sound: Off' : 'Sound: On';
+      $('btn-mute').setAttribute('aria-pressed', String(state.muted));
+      if (!state.muted) SoundFX.playVote();
+      broadcastStateSync();
+      break;
+    case 'RESET_ROOM':
+      resetRoom();
+      break;
+    default:
+      break;
+  }
 }
 
 function handleSubmitBluff(conn, msg) {
@@ -808,6 +1037,9 @@ function handleSubmitBluff(conn, msg) {
 
   sendDirect(conn, { type: 'SUBMIT_ACCEPTED', text: cleaned });
   renderSubmitStatusStrip();
+  if (state.hostPlayerId) {
+    sendToPlayer(state.hostPlayerId, buildPlayerSyncPayload(state.hostPlayerId));
+  }
   checkPhaseAutoAdvance();
 }
 
@@ -841,6 +1073,9 @@ function handleSubmitVote(conn, msg) {
 
   sendDirect(conn, { type: 'VOTE_ACCEPTED', optionId: option.id });
   renderVoteStatusStrip();
+  if (state.hostPlayerId) {
+    sendToPlayer(state.hostPlayerId, buildPlayerSyncPayload(state.hostPlayerId));
+  }
   checkPhaseAutoAdvance();
 }
 
@@ -1355,6 +1590,9 @@ function renderLobbyPlayers() {
     dot.setAttribute('aria-hidden', 'true');
     chip.appendChild(dot);
     chip.appendChild(document.createTextNode(p.nickname));
+    if (p.playerId === state.hostPlayerId) {
+      chip.appendChild(createEl('span', 'player-chip-role', 'HOST'));
+    }
     if (!p.connected) {
       chip.appendChild(createEl('span', '', ' (away)'));
     }
@@ -1388,7 +1626,7 @@ function renderPackChips() {
     const info = createEl('div', 'pack-chip-info');
     info.appendChild(createEl('span', 'pack-chip-title', pack.title));
     if (pack.description) {
-      info.appendChild(createEl('span', 'pack-chip-desc', pack.description));
+      btn.title = pack.description;
     }
 
     const badge = createEl('span', 'pack-chip-badge', isSelected ? `${pack.items.length}` : 'OFF');
@@ -1415,6 +1653,7 @@ function togglePack(packId) {
   saveState();
   renderPackChips();
   updateStartButtonState();
+  broadcastStateSync();
 }
 
 function renderRoundPills() {
@@ -1431,6 +1670,7 @@ function updateStartButtonState() {
   const hasPacks = packsLoaded && state.selectedPackIds.length > 0;
   const activeCount = state.players.length;
   const hasPlayers = activeCount >= CONFIG.MIN_PLAYERS;
+  const hostPlayer = state.hostPlayerId ? getPlayerById(state.hostPlayerId) : null;
 
   btn.disabled = !(hasPacks && hasPlayers);
 
@@ -1440,6 +1680,8 @@ function updateStartButtonState() {
     hint.textContent = 'Select at least 1 themed pack to start.';
   } else if (!hasPlayers) {
     hint.textContent = `Need at least ${CONFIG.MIN_PLAYERS} players (${activeCount}/${CONFIG.MIN_PLAYERS} joined).`;
+  } else if (hostPlayer) {
+    hint.textContent = `Ready! ${activeCount} players · ${state.totalRounds} rounds — ${hostPlayer.nickname} has remote control.`;
   } else {
     hint.textContent = `Ready! ${activeCount} players · ${state.totalRounds} rounds.`;
   }
@@ -1629,13 +1871,56 @@ function renderGameOver() {
 // --------------------------------------------------------------------------
 // 11. Event Binding & Bootstrapping
 // --------------------------------------------------------------------------
+function isFullscreenActive() {
+  return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+}
+
+function updateFullscreenButton() {
+  const btn = $('btn-fullscreen');
+  if (!btn) return;
+  const active = isFullscreenActive();
+  btn.textContent = active ? 'Exit Fullscreen' : 'Fullscreen';
+  btn.setAttribute('aria-pressed', String(active));
+}
+
+function toggleFullscreen() {
+  const docEl = document.documentElement;
+  if (isFullscreenActive()) {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (exit) {
+      Promise.resolve(exit.call(document)).catch(() => {
+        showToast('Could not exit fullscreen.');
+      });
+    }
+    return;
+  }
+
+  const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+  if (!req) {
+    showToast('Fullscreen mode is not supported by this browser.');
+    return;
+  }
+  Promise.resolve(req.call(docEl)).catch(() => {
+    showToast('Fullscreen was blocked by the browser.');
+  });
+}
+
 function bindEvents() {
+  const fsBtn = $('btn-fullscreen');
+  if (fsBtn) {
+    fsBtn.addEventListener('click', toggleFullscreen);
+  }
+  document.addEventListener('fullscreenchange', updateFullscreenButton);
+  document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+  updateFullscreenButton();
+
   $('btn-mute').addEventListener('click', () => {
     state.muted = !state.muted;
     saveState();
     $('btn-mute').textContent = state.muted ? 'Sound: Off' : 'Sound: On';
     $('btn-mute').setAttribute('aria-pressed', String(state.muted));
     if (!state.muted) SoundFX.playVote();
+    broadcastStateSync();
   });
 
   $('btn-copy-url').addEventListener('click', () => {
@@ -1661,6 +1946,7 @@ function bindEvents() {
     saveState();
     renderPackChips();
     updateStartButtonState();
+    broadcastStateSync();
   });
 
   $('btn-packs-none').addEventListener('click', () => {
@@ -1669,6 +1955,7 @@ function bindEvents() {
     saveState();
     renderPackChips();
     updateStartButtonState();
+    broadcastStateSync();
   });
 
   $('round-selector').addEventListener('click', (evt) => {
@@ -1678,6 +1965,7 @@ function bindEvents() {
     saveState();
     renderRoundPills();
     updateStartButtonState();
+    broadcastStateSync();
   });
 
   $('btn-start-game').addEventListener('click', startGame);

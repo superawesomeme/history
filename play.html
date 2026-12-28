@@ -16,11 +16,20 @@
     <header class="phone-header">
       <h1 class="phone-brand">The Best is History</h1>
       <div class="phone-header-right">
+        <span id="phone-host-badge" class="phone-host-badge" hidden>HOST</span>
         <span id="phone-score-badge" class="phone-score-badge" hidden>0 pts</span>
         <span id="phone-conn-pill" class="phone-conn-pill phone-conn-pill--offline">
           <span class="phone-conn-dot" aria-hidden="true"></span>
           <span id="phone-conn-text">Idle</span>
         </span>
+        <button id="btn-phone-fullscreen" type="button" class="phone-icon-btn" aria-pressed="false" aria-label="Enter fullscreen" title="Toggle fullscreen">
+          <svg class="icon-fs-enter" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+          </svg>
+          <svg class="icon-fs-exit" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" hidden>
+            <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>
+          </svg>
+        </button>
       </div>
     </header>
 
@@ -47,6 +56,7 @@
               type="text"
               inputmode="text"
               autocomplete="off"
+              autocorrect="off"
               autocapitalize="characters"
               spellcheck="false"
               maxlength="4"
@@ -83,8 +93,47 @@
         <div class="phone-card phone-card--yellow anim-slam">
           <span class="label-kicker label-kicker--ink" style="align-self: flex-start;">You're In!</span>
           <h2 id="lobby-player-name" class="phone-title">Player</h2>
-          <p class="phone-sub">Room <strong id="lobby-room-code" style="font-family: var(--font-mono);">----</strong> — eyes on the TV while everyone joins. The host will press Start when ready.</p>
+          <p class="phone-sub">Room <strong id="lobby-room-code" style="font-family: var(--font-mono);">----</strong> — <span id="lobby-status-copy">eyes on the TV while everyone joins. The host will press Start when ready.</span></p>
         </div>
+
+        <!-- Remote Host Lobby Control Panel (First Player Only) -->
+        <section id="phone-host-lobby-panel" class="phone-card phone-host-card anim-slam" hidden aria-label="Remote host controls">
+          <div class="phone-host-head">
+            <span class="label-kicker label-kicker--red">Remote Host</span>
+            <span id="phone-host-player-summary" class="phone-host-summary">1 joined</span>
+          </div>
+
+          <button id="btn-remote-start" type="button" class="btn btn-primary phone-btn" disabled>
+            Start Game →
+          </button>
+          <p id="phone-host-start-hint" class="phone-host-hint">Need at least 2 players and 1 pack.</p>
+
+          <div class="phone-host-block">
+            <span class="field-label">Rounds</span>
+            <div id="phone-host-rounds" class="phone-round-pills" role="group" aria-label="Number of rounds">
+              <button type="button" class="round-pill phone-round-pill" data-rounds="3" aria-pressed="false">3</button>
+              <button type="button" class="round-pill phone-round-pill" data-rounds="5" aria-pressed="true">5</button>
+              <button type="button" class="round-pill phone-round-pill" data-rounds="7" aria-pressed="false">7</button>
+              <button type="button" class="round-pill phone-round-pill" data-rounds="10" aria-pressed="false">10</button>
+            </div>
+          </div>
+
+          <details id="phone-host-packs-drawer" class="phone-packs-drawer">
+            <summary id="phone-host-packs-summary">Story Packs</summary>
+            <div class="phone-packs-body">
+              <div class="phone-packs-actions">
+                <button id="btn-remote-packs-all" type="button" class="btn btn-sm btn-yellow">Select All</button>
+                <button id="btn-remote-packs-none" type="button" class="btn btn-sm btn-ghost">Clear</button>
+              </div>
+              <div id="phone-host-pack-chips" class="phone-pack-chips-grid" role="group" aria-label="Toggle story packs"></div>
+            </div>
+          </details>
+
+          <div class="phone-host-util-row">
+            <button id="btn-remote-mute-lobby" type="button" class="btn btn-sm btn-ghost" aria-pressed="false">TV Sound: On</button>
+            <button id="btn-remote-reset-lobby" type="button" class="btn btn-sm btn-ghost">Reset Room</button>
+          </div>
+        </section>
 
         <div class="phone-card">
           <span class="label-kicker label-kicker--cyan" style="align-self: flex-start;">How to Play</span>
@@ -139,6 +188,17 @@
           <p class="phone-sub">Your decoy is on the desk. Waiting for everyone else to finish…</p>
           <p id="phone-submitted-preview" class="headline-text" style="font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; background: var(--ink); color: var(--yellow); padding: 0.45rem 0.7rem; border-radius: 4px; align-self: flex-start;"></p>
         </div>
+
+        <div id="phone-host-submit-bar" class="phone-host-bar" hidden>
+          <div class="phone-host-bar-meta">
+            <span class="phone-host-bar-tag">HOST</span>
+            <span id="phone-host-submit-progress" class="phone-host-bar-progress">0 / 0 submitted</span>
+          </div>
+          <div class="phone-host-bar-actions">
+            <button id="btn-remote-mute-submit" type="button" class="btn btn-sm btn-ghost" aria-pressed="false">TV Sound: On</button>
+            <button id="btn-remote-end-submit" type="button" class="btn btn-sm btn-yellow">End Timer</button>
+          </div>
+        </div>
       </section>
 
       <!-- ==================== VOTE VIEW ==================== -->
@@ -161,6 +221,17 @@
           <h2 class="phone-title">Locked In!</h2>
           <p id="phone-vote-done-text" class="phone-sub">Eyes on the TV while the rest of the room votes.</p>
         </div>
+
+        <div id="phone-host-vote-bar" class="phone-host-bar" hidden>
+          <div class="phone-host-bar-meta">
+            <span class="phone-host-bar-tag">HOST</span>
+            <span id="phone-host-vote-progress" class="phone-host-bar-progress">0 / 0 voted</span>
+          </div>
+          <div class="phone-host-bar-actions">
+            <button id="btn-remote-mute-vote" type="button" class="btn btn-sm btn-ghost" aria-pressed="false">TV Sound: On</button>
+            <button id="btn-remote-end-vote" type="button" class="btn btn-sm btn-yellow">End Timer</button>
+          </div>
+        </div>
       </section>
 
       <!-- ==================== RESULTS VIEW ==================== -->
@@ -169,6 +240,9 @@
           <span class="label-kicker label-kicker--ink" style="align-self: flex-start;">Revealing Now</span>
           <h2 class="phone-title">Look at the TV!</h2>
           <p class="phone-sub">The bluffs are being exposed and the real story is about to drop…</p>
+          <div id="phone-host-skip-wrap" hidden>
+            <button id="btn-remote-skip-reveal" type="button" class="btn btn-yellow phone-btn" style="font-size: 1.25rem; min-height: 48px;">Skip Reveal</button>
+          </div>
         </div>
 
         <div id="phone-results-summary" hidden style="display: flex; flex-direction: column; gap: 0.9rem;">
@@ -184,7 +258,10 @@
             <p id="phone-story-text" class="phone-story-text"></p>
           </div>
 
-          <p class="phone-sub" style="text-align: center; font-weight: 800;">Waiting for the host to start the next round…</p>
+          <div id="phone-host-next-wrap" hidden>
+            <button id="btn-remote-next-round" type="button" class="btn btn-primary phone-btn">Next Round →</button>
+          </div>
+          <p id="phone-results-wait-msg" class="phone-sub" style="text-align: center; font-weight: 800;">Waiting for the host to start the next round…</p>
         </div>
       </section>
 
@@ -197,9 +274,15 @@
           <p id="phone-final-message" class="phone-sub">Check the TV screen for the full podium and awards!</p>
         </div>
 
-        <p class="phone-sub" style="text-align: center; font-weight: 800;">Waiting for the host to hit Play Again or open a new room…</p>
+        <div id="phone-host-gameover-wrap" class="phone-host-gameover" hidden>
+          <button id="btn-remote-play-again" type="button" class="btn btn-emerald phone-btn">Play Again</button>
+          <button id="btn-remote-reset-gameover" type="button" class="btn btn-ghost phone-btn" style="font-size: 1.2rem; min-height: 48px;">New Room</button>
+        </div>
+        <p id="phone-gameover-wait-msg" class="phone-sub" style="text-align: center; font-weight: 800;">Waiting for the host to hit Play Again or open a new room…</p>
       </section>
     </main>
+
+    <div id="phone-toast" class="toast" hidden role="status" aria-live="polite"></div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
