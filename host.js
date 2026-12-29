@@ -1,6 +1,6 @@
 /* ==========================================================================
    THE BEST IS HISTORY — Host / TV Authoritative Game Server (host.js)
-   Manages room lifecycle, PeerJS connections, dynamic pack loading,
+   Manages room lifecycle, Cloud Firestore connections, dynamic pack loading,
    game loop state machine, scoring, audio cues, and localStorage recovery.
    All user-supplied text is rendered exclusively via textContent (never innerHTML).
    ========================================================================== */
@@ -29,27 +29,8 @@ const CONFIG = {
   // Unambiguous uppercase letters (excludes I, L, O)
   ROOM_CODE_ALPHABET: 'ABCDEFGHJKMNPQRSTUVWXYZ',
   ROOM_CODE_LENGTH: 4,
-  PEER_PREFIX: 'bestishistory-',
   STORAGE_KEY: 'bih_host_state_v1',
   HOST_TAB_SESSION_KEY: 'bih_host_active_tab',
-
-  PEER_RETRY_DELAYS_MS: [1500, 2500, 4000, 5000],
-  ICE_SERVERS: [
-    { urls: 'stun:stun.l.google.com:19302' },
-    { urls: 'stun:stun1.l.google.com:19302' },
-    { urls: 'stun:stun2.l.google.com:19302' },
-    { urls: 'stun:stun.cloudflare.com:3478' },
-    {
-      urls: [
-        'turn:eu-0.turn.peerjs.com:3478',
-        'turn:eu-0.turn.peerjs.com:3478?transport=tcp',
-        'turn:us-0.turn.peerjs.com:3478',
-        'turn:us-0.turn.peerjs.com:3478?transport=tcp',
-      ],
-      username: 'peerjs',
-      credential: 'peerjsp',
-    },
-  ],
 
   PLAYER_COLOURS: [
     { bg: '#FFE500', fg: '#111114' }, // Highlighter Yellow
@@ -826,11 +807,9 @@ let hostActive = false;
 let state = createDefaultState();
 
 // Live networking references (not persisted)
-let peer = null;
-let peerRetryAttempt = 0;
-let peerRetryTimer = null;
-const connections = new Map(); // playerId -> DataConnection
-const connToPlayer = new Map(); // DataConnection -> playerId
+let hostSession = null;
+const connections = new Map(); // playerId -> virtualConn
+const connToPlayer = new Map(); // virtualConn -> playerId
 
 // Timers & reveal sequencing
 let phaseInterval = null;
@@ -838,9 +817,17 @@ let lastTickSecond = null;
 let revealTimers = [];
 let revealedOptionIds = new Set();
 
+function generateHostToken() {
+  if (window.BIHTransport && typeof window.BIHTransport.generateHostToken === 'function') {
+    return window.BIHTransport.generateHostToken();
+  }
+  return `ht_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+}
+
 function createDefaultState() {
   return {
     roomCode: generateRoomCode(),
+    hostToken: generateHostToken(),
     hostPlayerId: null, // First player to join gets remote host control
     selectedPackIds: [],
     hasExplicitPackSelection: false,
@@ -1115,7 +1102,7 @@ function renderJoinQR() {
 }
 
 // --------------------------------------------------------------------------
-// 7. PeerJS Server Setup & Resilient Recovery
+// 7. Cloud Firestore Real-Time Room Setup & Recovery
 // --------------------------------------------------------------------------
 function setPeerStatus(level, label, errorMsg = '') {
   const badge = $('peer-status-badge');
@@ -1134,172 +1121,75 @@ function setPeerStatus(level, label, errorMsg = '') {
 }
 
 function destroyPeer() {
-  clearTimeout(peerRetryTimer);
-  peerRetryTimer = null;
-  if (peer) {
+  if (hostSession) {
     try {
-      peer.destroy();
+      hostSession.destroy();
     } catch (err) {
       // Ignore teardown errors
     }
-    peer = null;
+    hostSession = null;
   }
 }
 
 function initPeer() {
   destroyPeer();
-  if (typeof window.Peer !== 'function') {
-    setPeerStatus('err', 'Relay library missing', 'PeerJS failed to load from CDN. Check your connection and retry.');
+  if (!window.BIHTransport || typeof window.BIHTransport.createHostSession !== 'function') {
+    setPeerStatus('err', 'Sync library missing', 'Cloud Firestore transport failed to load. Check your connection and retry.');
     return;
   }
 
-  const peerId = `${CONFIG.PEER_PREFIX}${state.roomCode}`;
+  if (!state.hostToken || typeof state.hostToken !== 'string' || state.hostToken.length < 8) {
+    state.hostToken = generateHostToken();
+    saveState();
+  }
+
   setPeerStatus('warn', 'Connecting lobby…');
 
-  try {
-    peer = new window.Peer(peerId, {
-      pingInterval: 5000,
-      config: {
-        iceServers: CONFIG.ICE_SERVERS,
-        sdpSemantics: 'unified-plan',
-        iceCandidatePoolSize: 4,
-      },
-    });
-  } catch (err) {
-    setPeerStatus('err', 'Relay error', `Could not start multiplayer lobby: ${err.message}`);
-    return;
-  }
-
-  peer.on('open', () => {
-    peerRetryAttempt = 0;
-    setPeerStatus('ok', 'Room live');
-  });
-
-  peer.on('connection', (conn) => {
-    handleIncomingConnection(conn);
-  });
-
-  peer.on('disconnected', () => {
-    setPeerStatus('warn', 'Reconnecting…');
-    if (peer && !peer.destroyed) {
-      try {
-        peer.reconnect();
-      } catch (err) {
-        schedulePeerRetry('Connection to multiplayer relay dropped.');
-      }
-    }
-  });
-
-  peer.on('error', (err) => {
-    console.warn('Host PeerJS error:', err);
-    if (err && err.type === 'unavailable-id') {
-      if (peerRetryAttempt < CONFIG.PEER_RETRY_DELAYS_MS.length) {
-        const delay = CONFIG.PEER_RETRY_DELAYS_MS[peerRetryAttempt];
-        peerRetryAttempt += 1;
-        setPeerStatus('warn', `Reclaiming room ${state.roomCode}… (${peerRetryAttempt})`);
-        peerRetryTimer = setTimeout(() => {
-          initPeer();
-        }, delay);
-      } else {
-        setPeerStatus(
-          'err',
-          'Room ID still busy',
-          `Room code ${state.roomCode} is still held by the previous tab. Wait a moment and click Retry, or reset to open a new room.`
-        );
-      }
-      return;
-    }
-
-    const msg = err && err.message ? err.message : 'Unable to reach PeerJS signalling server.';
-    setPeerStatus('err', 'Offline / Relay error', `${msg} Players cannot connect until the relay is reachable.`);
-  });
-}
-
-function schedulePeerRetry(reason) {
-  if (peerRetryAttempt >= CONFIG.PEER_RETRY_DELAYS_MS.length) {
-    setPeerStatus('err', 'Offline', reason);
-    return;
-  }
-  const delay = CONFIG.PEER_RETRY_DELAYS_MS[peerRetryAttempt];
-  peerRetryAttempt += 1;
-  peerRetryTimer = setTimeout(() => initPeer(), delay);
-}
-
-function handleIncomingConnection(conn) {
-  const markDisconnected = () => {
-    const pid = connToPlayer.get(conn);
-    connToPlayer.delete(conn);
-    if (pid && connections.get(pid) === conn) {
-      connections.delete(pid);
-      const player = getPlayerById(pid);
-      if (player) {
-        player.connected = false;
-        saveState();
-        renderCurrentView();
-        broadcastStateSync();
-        checkPhaseAutoAdvance();
-      }
-    }
-  };
-
-  if (conn.peerConnection && typeof conn.peerConnection.addEventListener === 'function') {
-    conn.peerConnection.addEventListener('iceconnectionstatechange', () => {
-      if (conn.peerConnection && conn.peerConnection.iceConnectionState === 'failed') {
-        markDisconnected();
-        try {
-          conn.close();
-        } catch (err) {
-          // Ignore close errors
-        }
-      }
-    });
-  }
-
-  conn.on('data', (msg) => {
-    if (!msg || typeof msg !== 'object') return;
-    handlePlayerMessage(conn, msg);
-  });
-
-  conn.on('close', markDisconnected);
-
-  conn.on('error', (err) => {
-    console.warn('Player connection error:', err);
+  hostSession = window.BIHTransport.createHostSession({
+    roomCode: state.roomCode,
+    hostToken: state.hostToken,
+    phase: state.phase,
+    onStatus: (level, label, errorMsg = '') => {
+      setPeerStatus(level, label, errorMsg);
+    },
+    onMessage: (conn, msg) => {
+      if (!msg || typeof msg !== 'object') return;
+      handlePlayerMessage(conn, msg);
+    },
+    onConflict: () => {
+      // Rare 4-letter room code collision: rotate to a fresh code automatically
+      state.roomCode = generateRoomCode();
+      state.hostToken = generateHostToken();
+      saveState();
+      renderCurrentView();
+      renderJoinQR();
+      initPeer();
+    },
   });
 }
 
 function sendToPlayer(playerId, payload) {
-  const conn = connections.get(playerId);
-  if (conn && conn.open) {
-    try {
-      conn.send(payload);
-    } catch (err) {
-      console.warn('Failed to send to player', playerId, err);
-    }
+  if (!hostSession || !playerId) return;
+  try {
+    hostSession.sendToPlayer(playerId, payload);
+  } catch (err) {
+    console.warn('Failed to send to player', playerId, err);
   }
 }
 
 function sendDirect(conn, payload) {
-  if (!conn) return;
-  if (conn.open) {
-    try {
-      conn.send(payload);
-    } catch (err) {
-      // Ignore send errors
-    }
-    return;
-  }
-  if (typeof conn.once === 'function') {
-    conn.once('open', () => {
-      try {
-        conn.send(payload);
-      } catch (err) {
-        // Ignore queued send errors
-      }
-    });
+  if (!hostSession || !conn) return;
+  try {
+    hostSession.sendDirect(conn, payload);
+  } catch (err) {
+    // Ignore send errors
   }
 }
 
 function broadcastStateSync() {
+  if (hostSession) {
+    hostSession.setRoomState({ open: true, phase: state.phase });
+  }
   state.players.forEach((p) => {
     sendToPlayer(p.playerId, buildPlayerSyncPayload(p.playerId));
   });
@@ -1588,21 +1478,14 @@ function removePlayerFromLobby(targetPlayerId) {
   const player = getPlayerById(targetPlayerId);
   if (!player) return;
 
+  sendToPlayer(targetPlayerId, {
+    type: 'PLAYER_REMOVED',
+    message: 'You were removed from the lobby by the host.',
+  });
   const conn = connections.get(targetPlayerId);
   if (conn) {
     connections.delete(targetPlayerId);
     connToPlayer.delete(conn);
-    sendDirect(conn, {
-      type: 'PLAYER_REMOVED',
-      message: 'You were removed from the lobby by the host.',
-    });
-    setTimeout(() => {
-      try {
-        conn.close();
-      } catch (err) {
-        // Ignore close errors
-      }
-    }, 80);
   }
 
   const wasHost = state.hostPlayerId === targetPlayerId;
@@ -2234,7 +2117,7 @@ function playAgain() {
   saveState();
   renderCurrentView();
   renderJoinQR();
-  if (!peer || peer.destroyed || peer.disconnected) {
+  if (!hostSession || !hostSession.isReady()) {
     initPeer();
   }
   broadcastStateSync();
@@ -2249,13 +2132,9 @@ function resetRoom() {
   state.players.forEach((p) => {
     sendToPlayer(p.playerId, { type: 'ROOM_CLOSED' });
   });
-  connections.forEach((conn) => {
-    try {
-      conn.close();
-    } catch (err) {
-      // Ignore close error
-    }
-  });
+  if (hostSession) {
+    hostSession.closeRoom();
+  }
   connections.clear();
   connToPlayer.clear();
   destroyPeer();
@@ -2277,7 +2156,6 @@ function resetRoom() {
   $('modal-reset').hidden = true;
   renderCurrentView();
   renderJoinQR();
-  peerRetryAttempt = 0;
   initPeer();
   showToast(`New room opened: ${state.roomCode}`);
 }
@@ -2791,7 +2669,6 @@ function bindEvents() {
   });
 
   $('btn-retry-peer').addEventListener('click', () => {
-    peerRetryAttempt = 0;
     initPeer();
   });
 

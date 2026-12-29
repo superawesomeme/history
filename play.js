@@ -1,8 +1,7 @@
 /* ==========================================================================
    THE BEST IS HISTORY — Player / Phone Controller (play.js)
-   Mobile-first PeerJS client with persistent playerId, ?code= auto-fill,
-   heartbeat/backoff auto-reconnect, exact-match rejection feedback,
-   and safe textContent-only rendering.
+   Mobile-first Cloud Firestore client with persistent playerId, ?code= auto-fill,
+   instant reconnect, exact-match rejection feedback, and safe textContent-only rendering.
    ========================================================================== */
 
 'use strict';
@@ -11,34 +10,15 @@
 // 1. Constants & Storage Keys
 // --------------------------------------------------------------------------
 const CONFIG = {
-  PEER_PREFIX: 'bestishistory-',
   PLAYER_ID_KEY: 'bih_player_id',
   SESSION_KEY: 'bih_player_session',
   MIN_NICKNAME_LENGTH: 2,
   MAX_NICKNAME_LENGTH: 12,
   MAX_BLUFF_LENGTH: 30,
-  HEARTBEAT_INTERVAL_MS: 6000,
-  HEARTBEAT_TIMEOUT_MS: 12000,
   RECONNECT_BASE_MS: 1500,
   RECONNECT_MAX_MS: 6000,
-  CONNECT_TIMEOUT_MS: 12000,
-  JOIN_ACK_RETRY_MS: 2500,
-  ICE_SERVERS: [
-    { urls: 'stun:stun.l.google.com:19302' },
-    { urls: 'stun:stun1.l.google.com:19302' },
-    { urls: 'stun:stun2.l.google.com:19302' },
-    { urls: 'stun:stun.cloudflare.com:3478' },
-    {
-      urls: [
-        'turn:eu-0.turn.peerjs.com:3478',
-        'turn:eu-0.turn.peerjs.com:3478?transport=tcp',
-        'turn:us-0.turn.peerjs.com:3478',
-        'turn:us-0.turn.peerjs.com:3478?transport=tcp',
-      ],
-      username: 'peerjs',
-      credential: 'peerjsp',
-    },
-  ],
+  CONNECT_TIMEOUT_MS: 15000,
+  JOIN_ACK_RETRY_MS: 3000,
 };
 
 // --------------------------------------------------------------------------
@@ -148,17 +128,14 @@ let isJoined = false;
 let shouldAutoReconnect = false;
 let lastSyncState = null;
 
-// Networking
-let peer = null;
-let conn = null;
+// Networking (Cloud Firestore real-time transport)
+let playerSession = null;
+let connOpen = false;
 let reconnectTimer = null;
 let reconnectDelayMs = CONFIG.RECONNECT_BASE_MS;
-let heartbeatTimer = null;
-let lastPongAt = 0;
 let connectTimeoutTimer = null;
 let joinAckRetryTimer = null;
 let connectRetryCount = 0;
-let connectStage = 'relay'; // 'relay' | 'ice' | 'handshake'
 let phoneToastTimer = null;
 
 // Countdown sync
@@ -267,24 +244,10 @@ function startLocalTimer(phase, remainingSec) {
 }
 
 // --------------------------------------------------------------------------
-// 5. PeerJS Connection & Auto-Reconnect Engine
+// 5. Cloud Firestore Real-Time Connection & Auto-Reconnect Engine
 // --------------------------------------------------------------------------
 function stopHeartbeat() {
-  clearInterval(heartbeatTimer);
-  heartbeatTimer = null;
-}
-
-function startHeartbeat() {
-  stopHeartbeat();
-  lastPongAt = Date.now();
-  heartbeatTimer = setInterval(() => {
-    if (!conn || !conn.open) return;
-    if (Date.now() - lastPongAt > CONFIG.HEARTBEAT_TIMEOUT_MS) {
-      forceReconnect('Connection timed out — reconnecting…');
-      return;
-    }
-    sendMessage({ type: 'PING', ts: Date.now() });
-  }, CONFIG.HEARTBEAT_INTERVAL_MS);
+  // Firestore maintains persistent HTTPS/WSS listeners automatically
 }
 
 function clearConnectTimers() {
@@ -298,26 +261,18 @@ function teardownConnection() {
   clearConnectTimers();
   clearTimeout(reconnectTimer);
   reconnectTimer = null;
-  stopHeartbeat();
-  if (conn) {
+  connOpen = false;
+  if (playerSession) {
     try {
-      conn.close();
-    } catch (err) {
-      // Ignore close errors
-    }
-    conn = null;
-  }
-  if (peer) {
-    try {
-      peer.destroy();
+      playerSession.destroy();
     } catch (err) {
       // Ignore destroy errors
     }
-    peer = null;
+    playerSession = null;
   }
 }
 
-function handleInitialConnectFailure(stage) {
+function handleInitialConnectFailure(message) {
   if (isJoined && shouldAutoReconnect) {
     scheduleReconnect('Lost link to the TV — retrying…');
     return;
@@ -337,15 +292,9 @@ function handleInitialConnectFailure(stage) {
   $('btn-join').disabled = false;
   $('btn-join').textContent = 'Join Game →';
 
-  if (stage === 'relay') {
-    showJoinError('Could not reach the PeerJS relay server. Check your Wi-Fi or mobile signal and tap Join again.');
-  } else if (stage === 'handshake') {
-    showJoinError('Connected to the TV, but it did not confirm joining in time. Double-check the room code and tap Join again.');
-  } else {
-    showJoinError(
-      'Could not establish a direct link to the TV (network/ICE blocked). If VPN by Google or another VPN is turned on, pause it on this Wi-Fi and tap Join again.'
-    );
-  }
+  showJoinError(
+    message || 'Could not reach Cloud Firestore. Check your Wi-Fi or mobile signal and tap Join again.'
+  );
 }
 
 function scheduleReconnect(reason) {
@@ -369,8 +318,8 @@ function forceReconnect(reason) {
 }
 
 function connectToHost(isRetry = false) {
-  if (typeof window.Peer !== 'function') {
-    setConnectionUI('offline', 'Offline', true, 'PeerJS failed to load. Check your internet connection.');
+  if (!window.BIHTransport || typeof window.BIHTransport.createPlayerSession !== 'function') {
+    setConnectionUI('offline', 'Offline', true, 'Sync library failed to load. Check your internet connection.');
     showJoinError('Multiplayer library failed to load. Refresh the page and try again.');
     $('btn-join').disabled = false;
     $('btn-join').textContent = 'Join Game →';
@@ -379,68 +328,27 @@ function connectToHost(isRetry = false) {
 
   teardownConnection();
   if (!isRetry) connectRetryCount = 0;
-  connectStage = 'relay';
   showJoinError('');
   setConnectionUI('reconnecting', 'Linking…', isJoined, isJoined ? 'Reconnecting to the TV host…' : '');
   if (!isJoined) {
     $('btn-join').disabled = true;
-    $('btn-join').textContent = isRetry ? 'Retrying link…' : 'Reaching relay…';
+    $('btn-join').textContent = isRetry ? 'Retrying link…' : 'Connecting…';
   }
 
   connectTimeoutTimer = setTimeout(() => {
-    console.warn(`Player connect timed out at stage: ${connectStage}`);
-    handleInitialConnectFailure(connectStage);
+    console.warn('Player connect timed out');
+    handleInitialConnectFailure('Connection timed out while waiting for the TV host. Check the room code and tap Join again.');
   }, CONFIG.CONNECT_TIMEOUT_MS);
 
-  try {
-    peer = new window.Peer(undefined, {
-      pingInterval: 5000,
-      config: {
-        iceServers: CONFIG.ICE_SERVERS,
-        sdpSemantics: 'unified-plan',
-        iceCandidatePoolSize: 4,
-      },
-    });
-  } catch (err) {
-    clearConnectTimers();
-    setConnectionUI('offline', 'Error');
-    showJoinError(`Could not start connection: ${err.message}`);
-    $('btn-join').disabled = false;
-    $('btn-join').textContent = 'Join Game →';
-    return;
-  }
-
-  peer.on('open', () => {
-    if (!peer || peer.destroyed) return;
-    connectStage = 'ice';
-    if (!isJoined) $('btn-join').textContent = 'Linking to TV…';
-
-    const hostPeerId = `${CONFIG.PEER_PREFIX}${activeRoomCode}`;
-    const c = peer.connect(hostPeerId, { reliable: true });
-    conn = c;
-
-    const watchPeerState = () => {
-      if (conn !== c || !c.peerConnection) return;
-      const iceState = c.peerConnection.iceConnectionState;
-      const pcState = c.peerConnection.connectionState;
-      if (iceState === 'failed' || pcState === 'failed') {
-        console.warn('WebRTC ICE/PC state failed:', { iceState, pcState });
-        handleInitialConnectFailure('ice');
-      }
-    };
-
-    if (c.peerConnection && typeof c.peerConnection.addEventListener === 'function') {
-      c.peerConnection.addEventListener('iceconnectionstatechange', watchPeerState);
-      c.peerConnection.addEventListener('connectionstatechange', watchPeerState);
-    }
-
-    c.on('open', () => {
-      if (conn !== c) return;
-      connectStage = 'handshake';
+  playerSession = window.BIHTransport.createPlayerSession({
+    roomCode: activeRoomCode,
+    playerId,
+    onOpen: () => {
+      connOpen = true;
       if (!isJoined) $('btn-join').textContent = 'Joining room…';
       reconnectDelayMs = CONFIG.RECONNECT_BASE_MS;
       setConnectionUI('live', 'Live', false);
-      startHeartbeat();
+
       sendMessage({
         type: 'JOIN',
         playerId,
@@ -450,7 +358,7 @@ function connectToHost(isRetry = false) {
 
       clearTimeout(joinAckRetryTimer);
       joinAckRetryTimer = setTimeout(() => {
-        if (conn === c && c.open && !isJoined) {
+        if (playerSession && connOpen && !isJoined) {
           sendMessage({
             type: 'JOIN',
             playerId,
@@ -459,79 +367,44 @@ function connectToHost(isRetry = false) {
           });
         }
       }, CONFIG.JOIN_ACK_RETRY_MS);
-    });
-
-    c.on('data', (msg) => {
-      if (conn !== c || !msg || typeof msg !== 'object') return;
+    },
+    onMessage: (msg) => {
+      if (!msg || typeof msg !== 'object') return;
       handleHostMessage(msg);
-    });
-
-    c.on('close', () => {
-      if (conn !== c) return;
-      stopHeartbeat();
-      if (shouldAutoReconnect) {
-        if (isJoined) {
-          scheduleReconnect('Lost connection to the TV — retrying…');
-        } else {
-          handleInitialConnectFailure(connectStage);
-        }
-      } else {
-        setConnectionUI('offline', 'Idle', false);
-      }
-    });
-
-    c.on('error', (err) => {
-      if (conn !== c) return;
-      console.warn('Player connection error:', err);
-      if (shouldAutoReconnect) {
-        if (isJoined) {
-          scheduleReconnect('Connection hiccup — retrying…');
-        } else {
-          handleInitialConnectFailure(connectStage);
-        }
-      }
-    });
-  });
-
-  peer.on('disconnected', () => {
-    if (shouldAutoReconnect && peer && !peer.destroyed) {
-      setConnectionUI('reconnecting', 'Retry…', true, 'Signal dropped — reconnecting…');
-      try {
-        peer.reconnect();
-      } catch (err) {
-        scheduleReconnect('Signal dropped — reconnecting…');
-      }
-    }
-  });
-
-  peer.on('error', (err) => {
-    console.warn('Player PeerJS error:', err);
-    if (err && err.type === 'peer-unavailable') {
+    },
+    onRoomMissing: () => {
       clearConnectTimers();
       if (isJoined && shouldAutoReconnect) {
         scheduleReconnect(`Looking for room ${activeRoomCode}…`);
       } else {
         shouldAutoReconnect = false;
+        teardownConnection();
         setConnectionUI('offline', 'Offline', false);
         showJoinError(`Room "${activeRoomCode}" wasn't found. Double-check the code on the TV screen.`);
         $('btn-join').disabled = false;
         $('btn-join').textContent = 'Join Game →';
       }
-      return;
-    }
-
-    if (isJoined && shouldAutoReconnect) {
-      scheduleReconnect('Waiting for TV host…');
-    } else {
-      handleInitialConnectFailure(connectStage);
-    }
+    },
+    onError: (err) => {
+      console.warn('Player Firestore error:', err);
+      if (isJoined && shouldAutoReconnect) {
+        scheduleReconnect('Connection hiccup — retrying…');
+      } else {
+        const msg = err && err.message ? err.message : '';
+        handleInitialConnectFailure(
+          msg
+            ? `Could not connect to the game room: ${msg}`
+            : 'Could not reach Cloud Firestore. Check your Wi-Fi or mobile signal and tap Join again.'
+        );
+      }
+    },
   });
 }
 
 function sendMessage(payload) {
-  if (conn && conn.open) {
+  if (playerSession) {
     try {
-      conn.send(payload);
+      playerSession.send(payload);
       return true;
     } catch (err) {
       console.warn('Send failed:', err);
@@ -546,7 +419,6 @@ function sendMessage(payload) {
 function handleHostMessage(msg) {
   switch (msg.type) {
     case 'PONG':
-      lastPongAt = Date.now();
       break;
 
     case 'JOIN_ACK':
@@ -587,7 +459,6 @@ function handleHostMessage(msg) {
       break;
 
     case 'STATE_SYNC':
-      lastPongAt = Date.now();
       lastSyncState = msg;
       applyStateSync(msg);
       break;
@@ -1412,7 +1283,7 @@ function bindEvents() {
   }
 
   function leaveCurrentRoom() {
-    const wasConnected = Boolean(conn && conn.open);
+    const wasConnected = Boolean(playerSession && connOpen);
     shouldAutoReconnect = false;
     isJoined = false;
     lastSyncState = null;
@@ -1452,16 +1323,14 @@ function bindEvents() {
   // Recover quickly when mobile browser wakes from sleep or regains signal
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && shouldAutoReconnect) {
-      if (!conn || !conn.open) {
+      if (!playerSession || !connOpen) {
         forceReconnect('Welcome back — reconnecting to the TV…');
-      } else {
-        sendMessage({ type: 'PING', ts: Date.now() });
       }
     }
   });
 
   window.addEventListener('online', () => {
-    if (shouldAutoReconnect && (!conn || !conn.open)) {
+    if (shouldAutoReconnect && (!playerSession || !connOpen)) {
       forceReconnect('Back online — reconnecting…');
     }
   });

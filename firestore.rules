@@ -1,0 +1,100 @@
+rules_version = '2';
+
+// Assumed Data Model (Prototype - No-Login Party Game):
+// - /rooms/{roomCode} (ID: ^[A-Z]{4}$): { roomCode, hostToken, open, phase, createdAt, updatedAt }
+// - /rooms/{roomCode}/inbox/{msgId}: { senderId, payloadJson, createdAt }
+// - /rooms/{roomCode}/players/{playerId}: { playerId, syncSeq, stateJson, events (max 12), updatedAt }
+//
+// Access Matrix (No-account QR-join party game; roomCode acts as the shared session capability):
+// - /rooms/{roomCode}: get by exact roomCode (no list); create with valid schema;
+//   update only if immutable fields (roomCode, hostToken, createdAt) match; delete denied.
+// - /rooms/{roomCode}/inbox/{msgId}: create/get/list/delete scoped to an existing roomCode with strict schema & size bounds.
+// - /rooms/{roomCode}/players/{playerId}: get/create/update/delete scoped to an existing roomCode (no list) with strict schema & size bounds.
+// - All other paths: denied.
+// Note: Because living-room players join via QR code without accounts, consider adding
+// Firebase Anonymous Authentication + App Check before broad public launch to bind
+// each playerId and hostToken to a Firebase Auth UID.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isValidRoomCode(code) {
+      return code is string && code.matches("^[A-Z]{4}$");
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 80 && id.matches("^[a-zA-Z0-9_-]+$");
+    }
+
+    function isValidHostToken(token) {
+      return token is string && token.size() >= 8 && token.size() <= 64 && token.matches("^[a-zA-Z0-9_-]+$");
+    }
+
+    function isValidRoom(data, roomCode) {
+      return data.keys().hasAll(['roomCode', 'hostToken', 'open', 'phase', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['roomCode', 'hostToken', 'open', 'phase', 'createdAt', 'updatedAt'])
+        && data.roomCode == roomCode
+        && isValidHostToken(data.hostToken)
+        && data.open is bool
+        && data.phase is string && data.phase.size() >= 1 && data.phase.size() <= 24
+        && data.createdAt is number
+        && data.updatedAt is number;
+    }
+
+    function isValidInboxMsg(data) {
+      return data.keys().hasAll(['senderId', 'payloadJson', 'createdAt'])
+        && data.keys().hasOnly(['senderId', 'payloadJson', 'createdAt'])
+        && isValidId(data.senderId)
+        && data.payloadJson is string && data.payloadJson.size() >= 2 && data.payloadJson.size() <= 8000
+        && data.createdAt is number;
+    }
+
+    function isValidPlayerMailbox(data, playerId) {
+      return data.keys().hasAll(['playerId', 'syncSeq', 'stateJson', 'events', 'updatedAt'])
+        && data.keys().hasOnly(['playerId', 'syncSeq', 'stateJson', 'events', 'updatedAt'])
+        && data.playerId == playerId
+        && data.syncSeq is number && data.syncSeq >= 0
+        && data.stateJson is string && data.stateJson.size() <= 32000
+        && data.events is list && data.events.size() <= 12
+        && data.updatedAt is number;
+    }
+
+    function roomExists(roomCode) {
+      return exists(/databases/$(database)/documents/rooms/$(roomCode));
+    }
+
+    match /rooms/{roomCode} {
+      allow get: if isValidRoomCode(roomCode);
+      allow list: if false;
+      allow create: if isValidRoomCode(roomCode) && isValidRoom(request.resource.data, roomCode);
+      allow update: if isValidRoomCode(roomCode)
+        && isValidRoom(request.resource.data, roomCode)
+        && request.resource.data.roomCode == resource.data.roomCode
+        && request.resource.data.hostToken == resource.data.hostToken
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if false;
+
+      match /inbox/{msgId} {
+        allow get, list: if isValidRoomCode(roomCode);
+        allow create: if isValidRoomCode(roomCode)
+          && roomExists(roomCode)
+          && isValidInboxMsg(request.resource.data);
+        allow update: if false;
+        allow delete: if isValidRoomCode(roomCode) && roomExists(roomCode);
+      }
+
+      match /players/{playerId} {
+        allow get: if isValidRoomCode(roomCode) && isValidId(playerId);
+        allow list: if false;
+        allow create, update: if isValidRoomCode(roomCode)
+          && isValidId(playerId)
+          && roomExists(roomCode)
+          && isValidPlayerMailbox(request.resource.data, playerId);
+        allow delete: if isValidRoomCode(roomCode) && isValidId(playerId) && roomExists(roomCode);
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

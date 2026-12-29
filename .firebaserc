@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "the-best-is-history",
+    "production": "the-best-is-history"
+  }
+}

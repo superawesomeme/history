@@ -1,0 +1,11 @@
+{
+  "apiKey": "AIzaSyBPhLWRiuMaHBFtsru8luSIqmxyS-l5TB8",
+  "appId": "1:110678784319:web:5ccfaf4daa7c3ada4d7b8a",
+  "authDomain": "the-best-is-history.firebaseapp.com",
+  "messagingSenderId": "110678784319",
+  "projectId": "the-best-is-history",
+  "projectNumber": "110678784319",
+  "storageBucket": "the-best-is-history.firebasestorage.app",
+  "version": "2",
+  "firestoreDatabaseId": "the-best-is-history-db"
+}
