@@ -18,8 +18,9 @@ const CONFIG = {
 
   SUBMIT_DURATION_SEC: 60,
   SIMILAR_ANSWER_BONUS_SEC: 30,
+  ADD_TIME_BONUS_SEC: 30,
   MAX_BONUS_EXTENSIONS_PER_PLAYER: 3,
-  VOTE_DURATION_SEC: 30,
+  VOTE_DURATION_SEC: 60,
   MIN_PLAYERS: 2,
   MAX_BLUFF_LENGTH: 30,
   MIN_NICKNAME_LENGTH: 2,
@@ -1595,6 +1596,11 @@ function handleHostAction(conn, msg) {
       if (state.phase !== PHASES.LOBBY) return;
       startGame();
       break;
+    case 'ADD_TIME': {
+      const bonus = Number(msg.seconds) > 0 ? Math.min(60, Number(msg.seconds)) : CONFIG.ADD_TIME_BONUS_SEC;
+      addTimeToCurrentPhase(bonus);
+      break;
+    }
     case 'END_SUBMIT':
       if (state.phase !== PHASES.SUBMIT) return;
       stopPhaseTimer();
@@ -1810,6 +1816,20 @@ function extendSubmitTimer(bonusSec) {
   state.phaseDurationSec = Math.max(state.phaseDurationSec || CONFIG.SUBMIT_DURATION_SEC, remaining);
   saveState();
   renderTimerUI(state.phaseDurationSec, remaining);
+}
+
+function addTimeToCurrentPhase(bonusSec = CONFIG.ADD_TIME_BONUS_SEC) {
+  if (state.phase !== PHASES.SUBMIT && state.phase !== PHASES.VOTE) return;
+  const sec = Math.max(5, Math.min(60, Number(bonusSec) || CONFIG.ADD_TIME_BONUS_SEC));
+  const baseEndsAt = Math.max(Date.now(), state.phaseEndsAt || Date.now());
+  state.phaseEndsAt = baseEndsAt + sec * 1000;
+  const remaining = getRemainingSeconds();
+  const fallbackDur = state.phase === PHASES.VOTE ? CONFIG.VOTE_DURATION_SEC : CONFIG.SUBMIT_DURATION_SEC;
+  state.phaseDurationSec = Math.max(state.phaseDurationSec || fallbackDur, remaining);
+  saveState();
+  renderTimerUI(state.phaseDurationSec, remaining);
+  broadcastStateSync();
+  showToast(`+${sec}s added to the timer!`);
 }
 
 function startGame() {
@@ -2704,10 +2724,18 @@ function bindEvents() {
   });
 
   $('btn-start-game').addEventListener('click', startGame);
+  const addTimeSubmitBtn = $('btn-add-time-submit');
+  if (addTimeSubmitBtn) {
+    addTimeSubmitBtn.addEventListener('click', () => addTimeToCurrentPhase(CONFIG.ADD_TIME_BONUS_SEC));
+  }
   $('btn-end-submit').addEventListener('click', () => {
     stopPhaseTimer();
     startVotePhase();
   });
+  const addTimeVoteBtn = $('btn-add-time-vote');
+  if (addTimeVoteBtn) {
+    addTimeVoteBtn.addEventListener('click', () => addTimeToCurrentPhase(CONFIG.ADD_TIME_BONUS_SEC));
+  }
   $('btn-end-vote').addEventListener('click', () => {
     stopPhaseTimer();
     startResultsPhase();

@@ -343,6 +343,7 @@ function connectToHost(isRetry = false) {
   playerSession = window.BIHTransport.createPlayerSession({
     roomCode: activeRoomCode,
     playerId,
+    deliverInitialState: isJoined,
     onOpen: () => {
       connOpen = true;
       if (!isJoined) $('btn-join').textContent = 'Joining room…';
@@ -981,9 +982,11 @@ function renderSubmitLocked(text) {
 function renderVoteOptions(options, votedOptionId) {
   const list = $('phone-vote-list');
   const doneCard = $('phone-vote-done');
+  const loadingCard = $('phone-vote-loading');
   list.replaceChildren();
 
   if (votedOptionId) {
+    if (loadingCard) loadingCard.hidden = true;
     list.hidden = true;
     doneCard.hidden = false;
     const chosen = options.find((o) => o.id === votedOptionId);
@@ -993,6 +996,14 @@ function renderVoteOptions(options, votedOptionId) {
     return;
   }
 
+  if (!Array.isArray(options) || options.length === 0) {
+    if (loadingCard) loadingCard.hidden = false;
+    list.hidden = true;
+    doneCard.hidden = true;
+    return;
+  }
+
+  if (loadingCard) loadingCard.hidden = true;
   list.hidden = false;
   doneCard.hidden = true;
 
@@ -1218,12 +1229,36 @@ function bindEvents() {
       sendHostAction('TOGGLE_MUTE');
     });
   });
+  const remoteAddSubmit = $('btn-remote-add-time-submit');
+  if (remoteAddSubmit) {
+    remoteAddSubmit.addEventListener('click', () => {
+      sendHostAction('ADD_TIME', { seconds: 30 });
+    });
+  }
   $('btn-remote-end-submit').addEventListener('click', () => {
     sendHostAction('END_SUBMIT');
   });
+  const remoteAddVote = $('btn-remote-add-time-vote');
+  if (remoteAddVote) {
+    remoteAddVote.addEventListener('click', () => {
+      sendHostAction('ADD_TIME', { seconds: 30 });
+    });
+  }
   $('btn-remote-end-vote').addEventListener('click', () => {
     sendHostAction('END_VOTE');
   });
+  const reloadAnswersBtn = $('btn-reload-answers');
+  if (reloadAnswersBtn) {
+    reloadAnswersBtn.addEventListener('click', () => {
+      if (playerSession && typeof playerSession.pullLatest === 'function') {
+        playerSession.pullLatest().then((ok) => {
+          if (!ok) forceReconnect('Rejoining to reload answers…');
+        });
+      } else {
+        forceReconnect('Rejoining to reload answers…');
+      }
+    });
+  }
   $('btn-remote-skip-reveal').addEventListener('click', () => {
     sendHostAction('SKIP_REVEAL');
   });
@@ -1298,6 +1333,7 @@ function bindEvents() {
     setConnectionUI('offline', 'Idle', false);
     $('input-nickname').value = activeNickname || '';
     renderJoinAvatarPicker();
+    renderQuickRejoinCard();
     showPhoneView('phone-join');
 
     if (wasConnected) {
@@ -1356,6 +1392,42 @@ function renderJoinAvatarPicker() {
   );
 }
 
+function renderQuickRejoinCard(saved) {
+  const card = $('phone-rejoin-card');
+  const text = $('phone-rejoin-text');
+  const btn = $('btn-quick-rejoin');
+  if (!card || !text || !btn) return;
+
+  const session = saved || loadSession();
+  if (!session || !session.roomCode || !session.nickname) {
+    card.hidden = true;
+    return;
+  }
+
+  text.textContent = `Jump back into room ${session.roomCode} as ${session.nickname}.`;
+  btn.textContent = `Rejoin ${session.roomCode} →`;
+  card.hidden = false;
+  btn.onclick = () => {
+    activeRoomCode = sanitizeRoomCode(session.roomCode);
+    activeNickname = sanitizeNickname(session.nickname);
+    if (session.avatarId && window.isValidAvatarId(session.avatarId)) {
+      activeAvatarId = session.avatarId;
+    }
+    $('input-room-code').value = activeRoomCode;
+    $('input-nickname').value = activeNickname;
+    shouldAutoReconnect = true;
+    isJoined = true;
+    saveSession({
+      roomCode: activeRoomCode,
+      nickname: activeNickname,
+      avatarId: activeAvatarId,
+      joined: true,
+    });
+    showPhoneToast(`Rejoining ${activeRoomCode}…`);
+    connectToHost();
+  };
+}
+
 function init() {
   const params = new URLSearchParams(window.location.search);
   const urlCode = sanitizeRoomCode(params.get('code') || '');
@@ -1396,6 +1468,7 @@ function init() {
     showPhoneView('phone-lobby');
     connectToHost();
   } else {
+    renderQuickRejoinCard(saved);
     showPhoneView('phone-join');
   }
 }

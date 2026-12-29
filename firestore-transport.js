@@ -119,16 +119,21 @@
       try {
         const ref = fsRef.doc(dbRef, 'rooms', roomCode, 'players', playerId);
         await fsRef.setDoc(ref, payload);
+        mb.retryCount = 0;
       } catch (err) {
         console.warn('Firestore mailbox write failed:', playerId, err);
         mb.dirty = true;
+        mb.retryCount = (mb.retryCount || 0) + 1;
       } finally {
         mb.flushing = false;
         if (mb.dirty && !destroyed) {
+          const delay = mb.retryCount > 0
+            ? Math.min(2000, 150 * Math.pow(2, Math.min(mb.retryCount - 1, 4)))
+            : 0;
           mb.flushTimer = setTimeout(() => {
             mb.flushTimer = null;
             flushMailbox(playerId);
-          }, 120);
+          }, delay);
         }
       }
     }
@@ -155,11 +160,12 @@
       mb.syncSeq += 1;
       mb.dirty = true;
 
-      if (!mb.flushTimer && !mb.flushing) {
-        mb.flushTimer = setTimeout(() => {
-          mb.flushTimer = null;
+      if (!mb.flushQueued && !mb.flushTimer && !mb.flushing) {
+        mb.flushQueued = true;
+        queueMicrotask(() => {
+          mb.flushQueued = false;
           flushMailbox(playerId);
-        }, 20);
+        });
       }
     }
 
@@ -333,7 +339,15 @@
   // --------------------------------------------------------------------------
   // Player Session (Phone Controller)
   // --------------------------------------------------------------------------
-  function createPlayerSession({ roomCode, playerId, onOpen, onMessage, onError, onRoomMissing }) {
+  function createPlayerSession({
+    roomCode,
+    playerId,
+    deliverInitialState = false,
+    onOpen,
+    onMessage,
+    onError,
+    onRoomMissing,
+  }) {
     let destroyed = false;
     let unsubMailbox = null;
     let dbRef = null;
@@ -351,6 +365,55 @@
           // Ignore
         }
         unsubMailbox = null;
+      }
+    }
+
+    function processSnapshotData(data, isInitial) {
+      if (!data) return;
+
+      if (isInitial) {
+        // Record pre-existing event IDs so stale JOIN_ERROR/PLAYER_REMOVED never replay on rejoin
+        if (Array.isArray(data.events)) {
+          data.events.forEach((ev) => {
+            if (ev && ev.id) seenEventIds.add(ev.id);
+          });
+        }
+        if (typeof data.stateJson === 'string' && data.stateJson) {
+          lastStateJson = data.stateJson;
+          if (deliverInitialState) {
+            try {
+              const syncMsg = JSON.parse(data.stateJson);
+              if (syncMsg && typeof syncMsg === 'object') onMessage?.(syncMsg);
+            } catch (err) {
+              // Ignore malformed state sync
+            }
+          }
+        }
+        return;
+      }
+
+      // Process newly arrived discrete events first (e.g. JOIN_ACK before STATE_SYNC)
+      if (Array.isArray(data.events)) {
+        data.events.forEach((ev) => {
+          if (!ev || !ev.id || seenEventIds.has(ev.id)) return;
+          seenEventIds.add(ev.id);
+          try {
+            const msg = JSON.parse(ev.payloadJson);
+            if (msg && typeof msg === 'object') onMessage?.(msg);
+          } catch (err) {
+            // Ignore malformed event
+          }
+        });
+      }
+
+      if (typeof data.stateJson === 'string' && data.stateJson && data.stateJson !== lastStateJson) {
+        lastStateJson = data.stateJson;
+        try {
+          const syncMsg = JSON.parse(data.stateJson);
+          if (syncMsg && typeof syncMsg === 'object') onMessage?.(syncMsg);
+        } catch (err) {
+          // Ignore malformed state sync
+        }
       }
     }
 
@@ -377,6 +440,27 @@
       }
     }
 
+    async function pullLatest() {
+      if (destroyed || !dbRef || !fsRef) return false;
+      try {
+        const mailboxRef = fsRef.doc(dbRef, 'rooms', roomCode, 'players', playerId);
+        const snap = await fsRef.getDoc(mailboxRef);
+        if (destroyed || !snap.exists()) return false;
+        const data = snap.data();
+        if (data && typeof data.stateJson === 'string' && data.stateJson) {
+          lastStateJson = data.stateJson;
+          const syncMsg = JSON.parse(data.stateJson);
+          if (syncMsg && typeof syncMsg === 'object') {
+            onMessage?.(syncMsg);
+            return true;
+          }
+        }
+      } catch (err) {
+        console.warn('Player pullLatest error:', err);
+      }
+      return false;
+    }
+
     (async () => {
       try {
         const { db, fs } = await loadFirebase();
@@ -385,15 +469,26 @@
         fsRef = fs;
 
         const roomRef = fs.doc(db, 'rooms', roomCode);
-        const roomSnap = await fs.getDoc(roomRef);
-        if (destroyed) return;
-
-        if (!roomSnap.exists() || roomSnap.data()?.open === false) {
-          onRoomMissing?.();
-          return;
-        }
-
         const mailboxRef = fs.doc(db, 'rooms', roomCode, 'players', playerId);
+
+        // Check room existence and attach listener in parallel to cut join/vote latency
+        const roomCheckPromise = fs.getDoc(roomRef).then(
+          (roomSnap) => {
+            if (destroyed) return false;
+            if (!roomSnap.exists() || roomSnap.data()?.open === false) {
+              destroy();
+              onRoomMissing?.();
+              return false;
+            }
+            return true;
+          },
+          (err) => {
+            console.warn('Room check error:', err);
+            if (!destroyed) onError?.(err);
+            return false;
+          }
+        );
+
         unsubMailbox = fs.onSnapshot(
           mailboxRef,
           (snap) => {
@@ -402,44 +497,14 @@
 
             if (!initialSnapHandled) {
               initialSnapHandled = true;
-              // Record pre-existing event IDs so stale JOIN_ERROR/PLAYER_REMOVED never replay on rejoin
-              if (data && Array.isArray(data.events)) {
-                data.events.forEach((ev) => {
-                  if (ev && ev.id) seenEventIds.add(ev.id);
-                });
-              }
-              if (data && typeof data.stateJson === 'string' && data.stateJson) {
-                lastStateJson = data.stateJson;
-              }
-              onOpen?.();
+              processSnapshotData(data, true);
+              roomCheckPromise.then((ok) => {
+                if (ok && !destroyed) onOpen?.();
+              });
               return;
             }
 
-            if (!data) return;
-
-            // Process newly arrived discrete events first (e.g. JOIN_ACK before STATE_SYNC)
-            if (Array.isArray(data.events)) {
-              data.events.forEach((ev) => {
-                if (!ev || !ev.id || seenEventIds.has(ev.id)) return;
-                seenEventIds.add(ev.id);
-                try {
-                  const msg = JSON.parse(ev.payloadJson);
-                  if (msg && typeof msg === 'object') onMessage?.(msg);
-                } catch (err) {
-                  // Ignore malformed event
-                }
-              });
-            }
-
-            if (typeof data.stateJson === 'string' && data.stateJson && data.stateJson !== lastStateJson) {
-              lastStateJson = data.stateJson;
-              try {
-                const syncMsg = JSON.parse(data.stateJson);
-                if (syncMsg && typeof syncMsg === 'object') onMessage?.(syncMsg);
-              } catch (err) {
-                // Ignore malformed state sync
-              }
-            }
+            processSnapshotData(data, false);
           },
           (err) => {
             console.warn('Player mailbox listener error:', err);
@@ -454,6 +519,7 @@
 
     return {
       send,
+      pullLatest,
       destroy,
     };
   }

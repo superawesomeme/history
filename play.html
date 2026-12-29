@@ -38,12 +38,18 @@
 
     <div id="phone-reconnect-banner" class="reconnect-banner" hidden role="status" aria-live="polite">
       <span id="phone-reconnect-text">Reconnecting to the TV host…</span>
-      <button id="btn-retry-connect" type="button" class="btn btn-sm btn-ink">Retry Now</button>
+      <button id="btn-retry-connect" type="button" class="btn btn-sm btn-ink">Rejoin</button>
     </div>
 
     <main class="phone-main">
       <!-- ==================== JOIN VIEW ==================== -->
       <section id="phone-join" class="phone-view" aria-label="Join a room">
+        <div id="phone-rejoin-card" class="phone-card phone-card--yellow" hidden>
+          <span class="label-kicker label-kicker--ink" style="align-self: flex-start;">Last Game</span>
+          <p id="phone-rejoin-text" class="phone-sub">Jump straight back into your previous room.</p>
+          <button id="btn-quick-rejoin" type="button" class="btn btn-emerald phone-btn">Rejoin Room →</button>
+        </div>
+
         <div class="phone-card phone-card--cyan">
           <span class="label-kicker label-kicker--ink" style="align-self: flex-start;">Press Pass</span>
           <h2 class="phone-title">Join the Newsroom</h2>
@@ -242,6 +248,7 @@
           </div>
           <div class="phone-host-bar-actions">
             <button id="btn-remote-mute-submit" type="button" class="btn btn-sm btn-ghost" aria-pressed="false">TV Sound: On</button>
+            <button id="btn-remote-add-time-submit" type="button" class="btn btn-sm btn-emerald">+30s</button>
             <button id="btn-remote-end-submit" type="button" class="btn btn-sm btn-yellow">End Timer</button>
           </div>
         </div>
@@ -251,7 +258,7 @@
       <section id="phone-vote" class="phone-view" hidden aria-label="Vote for the real answer">
         <div class="phone-timer-row">
           <span id="phone-vote-round" class="label-kicker label-kicker--ink">Round 1</span>
-          <div id="phone-vote-timer" class="timer-num">30</div>
+          <div id="phone-vote-timer" class="timer-num">60</div>
         </div>
 
         <div class="phone-card phone-card--yellow">
@@ -260,6 +267,10 @@
         </div>
 
         <div id="phone-vote-alert" class="phone-alert phone-alert--error" hidden role="alert"></div>
+        <div id="phone-vote-loading" class="phone-card" hidden>
+          <p class="phone-sub">Loading answers from the TV…</p>
+          <button id="btn-reload-answers" type="button" class="btn btn-sm btn-yellow">Reload Answers</button>
+        </div>
         <div id="phone-vote-list" class="phone-vote-list"></div>
 
         <div id="phone-vote-done" class="phone-card phone-card--emerald anim-slam" hidden>
@@ -275,6 +286,7 @@
           </div>
           <div class="phone-host-bar-actions">
             <button id="btn-remote-mute-vote" type="button" class="btn btn-sm btn-ghost" aria-pressed="false">TV Sound: On</button>
+            <button id="btn-remote-add-time-vote" type="button" class="btn btn-sm btn-emerald">+30s</button>
             <button id="btn-remote-end-vote" type="button" class="btn btn-sm btn-yellow">End Timer</button>
           </div>
         </div>
@@ -337,8 +349,8 @@
     <div id="phone-toast" class="toast" hidden role="status" aria-live="polite"></div>
   </div>
 
-  <script src="firestore-transport.js?v=fs1"></script>
+  <script src="firestore-transport.js?v=fs4"></script>
   <script src="avatars.js?v=fs1"></script>
-  <script src="play.js?v=fs1"></script>
+  <script src="play.js?v=fs4"></script>
 </body>
 </html>
