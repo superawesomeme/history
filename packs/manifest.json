@@ -1,46 +1,28 @@
 {
   "packs": [
     {
-      "packId": "christmas_1",
-      "title": "Christmas 1",
-      "file": "packs/christmas_1.json",
-      "description": "Festive blunders, Yuletide bans, carols, and quirky seasonal history."
-    },
-    {
       "packId": "ancient_world_1",
       "title": "Ancient World 1",
       "file": "packs/ancient_world_1.json",
       "description": "Egypt, Rome, Greece, Mesopotamia, and empires before 476 AD."
     },
     {
-      "packId": "nature_1",
-      "title": "Nature 1",
-      "file": "packs/nature_1.json",
-      "description": "Bizarre wildlife, extreme habitats, curious plants, and natural wonders."
+      "packId": "ancient_world_2",
+      "title": "Ancient World 2",
+      "file": "packs/ancient_world_2.json",
+      "description": "More bizarre archaeology, inventions, laws, and daily life before 600 AD."
     },
     {
-      "packId": "technology_1",
-      "title": "Technology 1",
-      "file": "packs/technology_1.json",
-      "description": "Early computing, telecom mishaps, space engineering, and odd gadgets."
+      "packId": "christmas_1",
+      "title": "Christmas 1",
+      "file": "packs/christmas_1.json",
+      "description": "Festive blunders, Yuletide bans, carols, and quirky seasonal history."
     },
     {
-      "packId": "sports_1",
-      "title": "Sports 1",
-      "file": "packs/sports_1.json",
-      "description": "Olympic oddities, bizarre rules, pitch invasions, and sporting blunders."
-    },
-    {
-      "packId": "literature_1",
-      "title": "Literature 1",
-      "file": "packs/literature_1.json",
-      "description": "Eccentric authors, censored classics, literary hoaxes, and publishing quirks."
-    },
-    {
-      "packId": "tv_and_film_1",
-      "title": "TV and Film 1",
-      "file": "packs/tv_and_film_1.json",
-      "description": "Cinema mishaps, BBC curiosities, low-budget props, and studio secrets."
+      "packId": "disney_1",
+      "title": "Disney",
+      "file": "packs/disney_1.json",
+      "description": "Studio secrets, Imagineering tricks, animation firsts, and theme-park trivia."
     },
     {
       "packId": "food_and_drink_1",
@@ -55,22 +37,40 @@
       "description": "Medieval, Renaissance, and modern monarchs behaving remarkably oddly."
     },
     {
+      "packId": "literature_1",
+      "title": "Literature 1",
+      "file": "packs/literature_1.json",
+      "description": "Eccentric authors, censored classics, literary hoaxes, and publishing quirks."
+    },
+    {
+      "packId": "musicals_1",
+      "title": "Musicals",
+      "file": "packs/musicals_1.json",
+      "description": "West End and Broadway curiosities, stage secrets, and musical mishaps."
+    },
+    {
+      "packId": "nature_1",
+      "title": "Nature 1",
+      "file": "packs/nature_1.json",
+      "description": "Bizarre wildlife, extreme habitats, curious plants, and natural wonders."
+    },
+    {
       "packId": "science_1",
       "title": "Science 1",
       "file": "packs/science_1.json",
       "description": "Unusual experiments, astronomy surprises, chemistry quirks, and medical firsts."
     },
     {
-      "packId": "disney_1",
-      "title": "Disney",
-      "file": "packs/disney_1.json",
-      "description": "Studio secrets, Imagineering tricks, animation firsts, and theme-park trivia."
+      "packId": "sports_1",
+      "title": "Sports 1",
+      "file": "packs/sports_1.json",
+      "description": "Olympic oddities, bizarre rules, pitch invasions, and sporting blunders."
     },
     {
-      "packId": "ancient_world_2",
-      "title": "Ancient World 2",
-      "file": "packs/ancient_world_2.json",
-      "description": "More bizarre archaeology, inventions, laws, and daily life before 600 AD."
+      "packId": "technology_1",
+      "title": "Technology 1",
+      "file": "packs/technology_1.json",
+      "description": "Early computing, telecom mishaps, space engineering, and odd gadgets."
     },
     {
       "packId": "technology_2",
@@ -79,10 +79,10 @@
       "description": "Odd inventions, computing milestones, cables, aviation, and telecom quirks."
     },
     {
-      "packId": "musicals_1",
-      "title": "Musicals",
-      "file": "packs/musicals_1.json",
-      "description": "West End and Broadway curiosities, stage secrets, and musical mishaps."
+      "packId": "tv_and_film_1",
+      "title": "TV and Film 1",
+      "file": "packs/tv_and_film_1.json",
+      "description": "Cinema mishaps, BBC curiosities, low-budget props, and studio secrets."
     },
     {
       "packId": "war_and_peace_1",

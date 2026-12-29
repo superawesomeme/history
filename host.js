@@ -995,6 +995,9 @@ async function loadPacks() {
       })
     );
 
+    loaded.sort((a, b) =>
+      a.title.localeCompare(b.title, 'en-GB', { sensitivity: 'base', numeric: true })
+    );
     packCatalog = loaded;
     packsLoaded = true;
 
