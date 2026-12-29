@@ -161,11 +161,445 @@ function generateRoomCode() {
   return code;
 }
 
+function damerauLevenshtein(a, b) {
+  const m = a.length;
+  const n = b.length;
+  if (m === 0) return n;
+  if (n === 0) return m;
+
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i += 1) dp[i][0] = i;
+  for (let j = 0; j <= n; j += 1) dp[0][j] = j;
+
+  for (let i = 1; i <= m; i += 1) {
+    for (let j = 1; j <= n; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + cost
+      );
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        dp[i][j] = Math.min(dp[i][j], dp[i - 2][j - 2] + 1);
+      }
+    }
+  }
+  return dp[m][n];
+}
+
+const UNIT_WORDS = {
+  zero: 0,
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  thirteen: 13,
+  fourteen: 14,
+  fifteen: 15,
+  sixteen: 16,
+  seventeen: 17,
+  eighteen: 18,
+  nineteen: 19,
+};
+
+const TENS_WORDS = {
+  twenty: 20,
+  thirty: 30,
+  forty: 40,
+  fifty: 50,
+  sixty: 60,
+  seventy: 70,
+  eighty: 80,
+  ninety: 90,
+};
+
+const SCALE_WORDS = {
+  hundred: 100,
+  thousand: 1000,
+  million: 1000000,
+  billion: 1000000000,
+};
+
+const NUMBER_TYPOS = {
+  tweleve: 'twelve',
+  twleve: 'twelve',
+  twelv: 'twelve',
+  twelwe: 'twelve',
+  twelvf: 'twelve',
+  twelce: 'twelve',
+  twelf: 'twelve',
+  twelvee: 'twelve',
+  twlve: 'twelve',
+  twevle: 'twelve',
+  eigth: 'eight',
+  eigt: 'eight',
+  eght: 'eight',
+  eightt: 'eight',
+  eighht: 'eight',
+  fourty: 'forty',
+  fortty: 'forty',
+  fortey: 'forty',
+  foty: 'forty',
+  forteen: 'fourteen',
+  fourten: 'fourteen',
+  fouteen: 'fourteen',
+  fourteeen: 'fourteen',
+  ninteen: 'nineteen',
+  nineten: 'nineteen',
+  nineteeen: 'nineteen',
+  nintin: 'nineteen',
+  ninty: 'ninety',
+  nintey: 'ninety',
+  ninetey: 'ninety',
+  niety: 'ninety',
+  thriteen: 'thirteen',
+  therteen: 'thirteen',
+  thirten: 'thirteen',
+  thirteeen: 'thirteen',
+  thirtin: 'thirteen',
+  fiften: 'fifteen',
+  fifteeen: 'fifteen',
+  fiveteen: 'fifteen',
+  fiftin: 'fifteen',
+  fiffteen: 'fifteen',
+  sixten: 'sixteen',
+  sixteeen: 'sixteen',
+  sixtin: 'sixteen',
+  sevnteen: 'seventeen',
+  seventen: 'seventeen',
+  sevneteen: 'seventeen',
+  eigthteen: 'eighteen',
+  eightteen: 'eighteen',
+  eighten: 'eighteen',
+  eigteen: 'eighteen',
+  eigtteen: 'eighteen',
+  tweny: 'twenty',
+  twnty: 'twenty',
+  twetny: 'twenty',
+  twentty: 'twenty',
+  twentey: 'twenty',
+  thrity: 'thirty',
+  thiry: 'thirty',
+  therty: 'thirty',
+  thirthy: 'thirty',
+  fiffty: 'fifty',
+  fifety: 'fifty',
+  fivety: 'fifty',
+  sixtty: 'sixty',
+  sxity: 'sixty',
+  sixtey: 'sixty',
+  sevnty: 'seventy',
+  sevnety: 'seventy',
+  sevetny: 'seventy',
+  seventey: 'seventy',
+  eigthy: 'eighty',
+  eigthty: 'eighty',
+  eighy: 'eighty',
+  eightey: 'eighty',
+  eleve: 'eleven',
+  elevn: 'eleven',
+  eleveen: 'eleven',
+  elevin: 'eleven',
+  elewen: 'eleven',
+  eleeven: 'eleven',
+  sevn: 'seven',
+  seveen: 'seven',
+  sevne: 'seven',
+  foure: 'four',
+  foor: 'four',
+  nien: 'nine',
+  hunderd: 'hundred',
+  hundrd: 'hundred',
+  hundread: 'hundred',
+  hundret: 'hundred',
+  hungred: 'hundred',
+  hundreed: 'hundred',
+  thousnd: 'thousand',
+  thosand: 'thousand',
+  thousnad: 'thousand',
+  thousend: 'thousand',
+  thousant: 'thousand',
+  thosuand: 'thousand',
+  milion: 'million',
+  millon: 'million',
+  milliion: 'million',
+  milloin: 'million',
+  bilion: 'billion',
+  billon: 'billion',
+  billiion: 'billion',
+  billoin: 'billion',
+};
+
+const FUZZY_SAFE_NUMBER_WORDS = [
+  'twelve',
+  'thirteen',
+  'fourteen',
+  'fifteen',
+  'sixteen',
+  'seventeen',
+  'eighteen',
+  'nineteen',
+  'twenty',
+  'seventy',
+  'hundred',
+  'thousand',
+  'million',
+];
+
+const ONE_IDIOM_PREV = new Set(['no', 'some', 'every', 'any', 'the']);
+const FRACTION_PREV = new Set(['half', 'quarter']);
+
+function resolveNumberWord(rawToken) {
+  const w = rawToken.toLowerCase();
+  if (/^\d+(?:,\d{3})*$/.test(w)) {
+    return { kind: 'digit', value: Number(w.replace(/,/g, '')), word: w };
+  }
+
+  let canonical = null;
+  if (Object.prototype.hasOwnProperty.call(UNIT_WORDS, w)) {
+    canonical = w;
+  } else if (Object.prototype.hasOwnProperty.call(TENS_WORDS, w)) {
+    canonical = w;
+  } else if (Object.prototype.hasOwnProperty.call(SCALE_WORDS, w)) {
+    canonical = w;
+  } else if (Object.prototype.hasOwnProperty.call(NUMBER_TYPOS, w)) {
+    canonical = NUMBER_TYPOS[w];
+  } else if (w.length >= 5) {
+    // Guard against matching plurals like "hundreds", "thousands", "millions"
+    const stem = w.endsWith('s') ? w.slice(0, -1) : '';
+    const isPluralScaleOrNum =
+      stem &&
+      (Object.prototype.hasOwnProperty.call(SCALE_WORDS, stem) ||
+        Object.prototype.hasOwnProperty.call(UNIT_WORDS, stem) ||
+        Object.prototype.hasOwnProperty.call(TENS_WORDS, stem));
+    if (!isPluralScaleOrNum) {
+      for (let i = 0; i < FUZZY_SAFE_NUMBER_WORDS.length; i += 1) {
+        const target = FUZZY_SAFE_NUMBER_WORDS[i];
+        if (w[0] === target[0] && Math.abs(w.length - target.length) <= 1 && damerauLevenshtein(w, target) <= 1) {
+          canonical = target;
+          break;
+        }
+      }
+    }
+  }
+
+  if (!canonical) return null;
+  if (Object.prototype.hasOwnProperty.call(UNIT_WORDS, canonical)) {
+    return { kind: 'unit', value: UNIT_WORDS[canonical], word: canonical };
+  }
+  if (Object.prototype.hasOwnProperty.call(TENS_WORDS, canonical)) {
+    return { kind: 'tens', value: TENS_WORDS[canonical], word: canonical };
+  }
+  return { kind: 'scale', value: SCALE_WORDS[canonical], word: canonical };
+}
+
+function formatNormalizedNumber(val) {
+  return val >= 1000 ? val.toLocaleString('en-GB') : String(val);
+}
+
+function normalizeAnswerNumbers(raw) {
+  if (typeof raw !== 'string' || !raw) return raw || '';
+
+  // Preserve exact separators while isolating word/number tokens
+  const parts = raw.match(/\d+(?:,\d{3})*|[\p{L}]+|[^\p{L}\d]+/gu);
+  if (!parts) return raw;
+
+  const isJoinSep = (sep) => sep !== undefined && /^(?:[ \t]+|-)$/.test(sep);
+  const isWordIdx = (i) => i >= 0 && i < parts.length && /^(\d+(?:,\d{3})*|[\p{L}]+)$/u.test(parts[i]);
+  const prevWordIdx = (i) => {
+    let j = i - 1;
+    while (j >= 0 && !isWordIdx(j)) {
+      if (!isJoinSep(parts[j])) return -1;
+      j -= 1;
+    }
+    return j;
+  };
+  const nextWordIdx = (i) => {
+    let j = i + 1;
+    while (j < parts.length && !isWordIdx(j)) {
+      if (!isJoinSep(parts[j])) return -1;
+      j += 1;
+    }
+    return j < parts.length ? j : -1;
+  };
+
+  const out = [];
+  let i = 0;
+
+  while (i < parts.length) {
+    if (!isWordIdx(i)) {
+      out.push(parts[i]);
+      i += 1;
+      continue;
+    }
+
+    const lower = parts[i].toLowerCase();
+    const prevIdx = prevWordIdx(i);
+    const prevLower = prevIdx >= 0 ? parts[prevIdx].toLowerCase() : '';
+    const nextIdx = nextWordIdx(i);
+    const nextInfo = nextIdx >= 0 ? resolveNumberWord(parts[nextIdx]) : null;
+
+    // Handle "a <scale>" (e.g. "a billion euros" -> "1,000,000,000 euros"), skipping half/quarter
+    let startInfo = null;
+    let cursor = i;
+    let startAsOneScale = false;
+    if (lower === 'a' && nextInfo && nextInfo.kind === 'scale' && !FRACTION_PREV.has(prevLower)) {
+      startInfo = { kind: 'unit', value: 1, word: 'one' };
+      startAsOneScale = true;
+    } else {
+      startInfo = resolveNumberWord(parts[i]);
+    }
+
+    if (!startInfo) {
+      out.push(parts[i]);
+      i += 1;
+      continue;
+    }
+
+    // Protect non-numeric "one" idioms ("no one", "some one", "every one", "any one", "the one", "one another")
+    if (
+      startInfo.word === 'one' &&
+      !(nextInfo && nextInfo.kind === 'scale') &&
+      (ONE_IDIOM_PREV.has(prevLower) || (nextIdx >= 0 && parts[nextIdx].toLowerCase() === 'another'))
+    ) {
+      out.push(parts[i]);
+      i += 1;
+      continue;
+    }
+
+    // Leave "half a million" / "quarter a billion" intact rather than producing "half a 1,000,000"
+    if (startInfo.kind === 'scale' && prevLower === 'a') {
+      const prevPrevIdx = prevWordIdx(prevIdx);
+      const prevPrevLower = prevPrevIdx >= 0 ? parts[prevPrevIdx].toLowerCase() : '';
+      if (FRACTION_PREV.has(prevPrevLower)) {
+        out.push(parts[i]);
+        i += 1;
+        continue;
+      }
+    }
+
+    const isDecimalPart = (idx) => idx >= 2 && parts[idx - 1] === '.' && /\d$/.test(parts[idx - 2]);
+    if (
+      (startInfo.kind === 'digit' && isDecimalPart(i)) ||
+      (startInfo.kind === 'scale' && prevIdx >= 0 && isDecimalPart(prevIdx))
+    ) {
+      out.push(parts[i]);
+      i += 1;
+      continue;
+    }
+
+    // Pure digit token with no following scale word stays untouched (e.g. "1984", "007", "1,000")
+    if (startInfo.kind === 'digit' && !(nextInfo && nextInfo.kind === 'scale')) {
+      out.push(parts[i]);
+      i += 1;
+      continue;
+    }
+
+    // Parse compound number sequence starting at cursor
+    let total = 0;
+    let current = startInfo.kind === 'scale' ? startInfo.value : startInfo.value;
+    let lastKind = startInfo.kind;
+    let consumedEnd = cursor;
+    let hadNonDigit = startInfo.kind !== 'digit';
+
+    if (startInfo.kind === 'scale' && startInfo.value >= 1000) {
+      total = startInfo.value;
+      current = 0;
+    }
+
+    let canContinue = true;
+    while (canContinue) {
+      const look = nextWordIdx(consumedEnd);
+      if (look < 0) break;
+
+      // Allow optional "and" after a hundred or larger scale (e.g. "two hundred and five")
+      let candidateIdx = look;
+      let sawAnd = false;
+      if (
+        parts[look].toLowerCase() === 'and' &&
+        (lastKind === 'scale' || total > 0) &&
+        !(startAsOneScale && consumedEnd === cursor)
+      ) {
+        const afterAnd = nextWordIdx(look);
+        if (afterAnd >= 0) {
+          candidateIdx = afterAnd;
+          sawAnd = true;
+        }
+      }
+
+      const info = resolveNumberWord(parts[candidateIdx]);
+      if (!info || info.kind === 'digit') break;
+
+      if (info.kind === 'scale') {
+        if (sawAnd) break;
+        hadNonDigit = true;
+        if (info.value === 100) {
+          if (current === 0 || current >= 100) break;
+          current *= 100;
+        } else {
+          // Large scale: thousand / million / billion
+          if (current === 0 && total === 0) break;
+          if (current === 0) current = 1;
+          total += current * info.value;
+          current = 0;
+        }
+        lastKind = 'scale';
+        consumedEnd = candidateIdx;
+      } else if (info.kind === 'tens') {
+        // Merge tens only after a scale (hundred / thousand / million / billion)
+        if (lastKind !== 'scale') break;
+        hadNonDigit = true;
+        current += info.value;
+        lastKind = 'tens';
+        consumedEnd = candidateIdx;
+      } else if (info.kind === 'unit') {
+        // Merge unit (1..9) after tens, or unit (0..19) after a scale
+        if (lastKind === 'tens' && info.value >= 1 && info.value <= 9) {
+          hadNonDigit = true;
+          current += info.value;
+          lastKind = 'unit';
+          consumedEnd = candidateIdx;
+        } else if (lastKind === 'scale') {
+          if (startAsOneScale && consumedEnd === cursor) break;
+          hadNonDigit = true;
+          current += info.value;
+          lastKind = 'unit';
+          consumedEnd = candidateIdx;
+        } else {
+          break;
+        }
+      } else {
+        canContinue = false;
+      }
+    }
+
+    if (!hadNonDigit) {
+      out.push(parts[i]);
+      i += 1;
+      continue;
+    }
+
+    out.push(formatNormalizedNumber(total + current));
+    i = consumedEnd + 1;
+  }
+
+  return out.join('');
+}
+
 function sanitizeSubmission(raw) {
   if (typeof raw !== 'string') return '';
   const collapsed = raw.trim().replace(/\s+/g, ' ');
   const noTrailing = collapsed.replace(/[.,!?;:]+$/g, '').trim();
-  return noTrailing.slice(0, CONFIG.MAX_BLUFF_LENGTH);
+  const normalized = normalizeAnswerNumbers(noTrailing);
+  return normalized.slice(0, CONFIG.MAX_BLUFF_LENGTH);
 }
 
 function normalizeForCompare(raw) {
@@ -291,8 +725,9 @@ function singularizeWord(rawWord) {
 
 function canonicalizeAnswer(raw) {
   if (typeof raw !== 'string') return '';
-  let text = raw
+  let text = normalizeAnswerNumbers(raw)
     .toLowerCase()
+    .replace(/(\d),(\d)/g, '$1$2')
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/&/g, ' and ')
@@ -308,32 +743,6 @@ function canonicalizeAnswer(raw) {
   const withoutArticles = tokens.filter((t) => !ARTICLES.has(t));
   const kept = withoutArticles.length > 0 ? withoutArticles : tokens;
   return kept.map(singularizeWord).join(' ');
-}
-
-function damerauLevenshtein(a, b) {
-  const m = a.length;
-  const n = b.length;
-  if (m === 0) return n;
-  if (n === 0) return m;
-
-  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
-  for (let i = 0; i <= m; i += 1) dp[i][0] = i;
-  for (let j = 0; j <= n; j += 1) dp[0][j] = j;
-
-  for (let i = 1; i <= m; i += 1) {
-    for (let j = 1; j <= n; j += 1) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      dp[i][j] = Math.min(
-        dp[i - 1][j] + 1,
-        dp[i][j - 1] + 1,
-        dp[i - 1][j - 1] + cost
-      );
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-        dp[i][j] = Math.min(dp[i][j], dp[i - 2][j - 2] + 1);
-      }
-    }
-  }
-  return dp[m][n];
 }
 
 function areAnswersTooClose(rawA, rawB) {
@@ -497,6 +906,26 @@ function loadState() {
       ? savedHostId
       : (players[0] ? players[0].playerId : null);
 
+    const rawSubmissions = saved.submissions && typeof saved.submissions === 'object' ? saved.submissions : {};
+    const submissions = {};
+    Object.entries(rawSubmissions).forEach(([pid, val]) => {
+      submissions[pid] = typeof val === 'string' ? normalizeAnswerNumbers(val) : val;
+    });
+
+    const options = Array.isArray(saved.options)
+      ? saved.options.map((opt) => (opt && typeof opt.text === 'string' ? { ...opt, text: normalizeAnswerNumbers(opt.text) } : opt))
+      : [];
+
+    const currentItem =
+      saved.currentItem && typeof saved.currentItem === 'object'
+        ? {
+            ...saved.currentItem,
+            answer: typeof saved.currentItem.answer === 'string'
+              ? normalizeAnswerNumbers(saved.currentItem.answer)
+              : saved.currentItem.answer,
+          }
+        : null;
+
     state = {
       ...fresh,
       ...saved,
@@ -505,8 +934,9 @@ function loadState() {
       selectedPackIds: Array.isArray(saved.selectedPackIds) ? saved.selectedPackIds : [],
       usedHeadlineKeys: Array.isArray(saved.usedHeadlineKeys) ? saved.usedHeadlineKeys : [],
       exactMatchPlayers: Array.isArray(saved.exactMatchPlayers) ? saved.exactMatchPlayers : [],
-      options: Array.isArray(saved.options) ? saved.options : [],
-      submissions: saved.submissions && typeof saved.submissions === 'object' ? saved.submissions : {},
+      currentItem,
+      options,
+      submissions,
       submitBonusCounts: saved.submitBonusCounts && typeof saved.submitBonusCounts === 'object' ? saved.submitBonusCounts : {},
       votes: saved.votes && typeof saved.votes === 'object' ? saved.votes : {},
       phaseDurationSec: Number(saved.phaseDurationSec) > 0 ? Number(saved.phaseDurationSec) : CONFIG.SUBMIT_DURATION_SEC,
@@ -617,7 +1047,7 @@ function getAvailableHeadlinePool() {
           packId: pack.packId,
           packTitle: pack.title,
           headline: item.headline,
-          answer: item.answer,
+          answer: normalizeAnswerNumbers(item.answer),
           explanation: item.explanation || '',
         });
       }

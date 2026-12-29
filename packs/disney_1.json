@@ -1,0 +1,256 @@
+{
+  "packId": "disney_1",
+  "title": "Disney",
+  "items": [
+    {
+      "headline": "Walt Disney's very first famous cartoon star was actually a _______",
+      "answer": "lucky rabbit",
+      "explanation": "Before Mickey Mouse, Walt created Oswald the Lucky Rabbit for Universal in 1927. After losing the rights in a contract dispute, he invented Mickey."
+    },
+    {
+      "headline": "Disney trademarked a dull paint used to hide park bins and fences called _______",
+      "answer": "Go Away Green",
+      "explanation": "Imagineers coat bins, fences, and service boxes in Go Away Green so guests' eyes slide straight past mundane park infrastructure."
+    },
+    {
+      "headline": "Walt Disney's original proposed first name for Mickey Mouse was _______",
+      "answer": "Mortimer",
+      "explanation": "Walt pitched Mortimer on the train home from New York in 1928, but his wife Lillian hated it and convinced him to pick Mickey instead."
+    },
+    {
+      "headline": "Animators on 'Beauty and the Beast' gave Beast the mane of a _______",
+      "answer": "lion",
+      "explanation": "Glen Keane blended a lion's mane, gorilla brow, buffalo beard, wolf legs, bear body, and wild boar tusks to make Beast look convincingly monstrous."
+    },
+    {
+      "headline": "Disneyland's hidden Matterhorn mountain quietly houses a tiny _______ inside",
+      "answer": "basketball court",
+      "explanation": "Built in the cramped attic above the ride track, the half-court lets climbers and maintenance crews shoot hoops during breaks between shifts."
+    },
+    {
+      "headline": "Every single Disney theme park keeps bin spacing strictly under _______ steps",
+      "answer": "30",
+      "explanation": "Walt famously timed how far guests walked holding a finished sweet wrapper before dropping it, settling on roughly 30 steps between litter bins."
+    },
+    {
+      "headline": "Animators painted '101 Dalmatians' cheaply by adopting a new _______ process",
+      "answer": "photocopying",
+      "explanation": "Ub Iwerks adapted Xerox cameras to transfer pencil drawings straight onto cels, saving the studio from bankruptcy after Sleeping Beauty flopped."
+    },
+    {
+      "headline": "Disney's 'Bambi' team studied live deer brought right into the _______",
+      "answer": "studio car park",
+      "explanation": "Two fawns donated by Maine wardens roamed a fenced pen outside Burbank, alongside skunks, rabbits, and owls for animators to sketch daily."
+    },
+    {
+      "headline": "Walt Disney originally planned Disneyland's Jungle Cruise to use live _______",
+      "answer": "animals",
+      "explanation": "Zoologists warned real hippos and crocs would sleep all day or attack boats, forcing Imagineers to pioneer lifelike animated rubber creatures."
+    },
+    {
+      "headline": "Disney cast members in the Haunted Mansion were told never to _______",
+      "answer": "smile",
+      "explanation": "Keeping a solemn, ghostly poker face was part of the job description—and early supervisors supposedly rewarded workers who refused to grin."
+    },
+    {
+      "headline": "To get the voice of Wall-E's tiny pet cockroach, sound designers taped _______",
+      "answer": "handcuffs",
+      "explanation": "Ben Burtt clicked and rattled a disassembled pair of metal police handcuffs to give Hal the insect crisp, jittery robotic footsteps."
+    },
+    {
+      "headline": "Disney's Epcot park was originally designed by Walt as a real _______",
+      "answer": "utopian city",
+      "explanation": "The Experimental Prototype Community of Tomorrow was meant to house 20,000 residents beneath a glass dome with underground roads and monorails."
+    },
+    {
+      "headline": "Early Walt Disney animators nicknamed their tough boss's rare praise the _______",
+      "answer": "three-word limit",
+      "explanation": "Walt famously hated gushing flattery, so hearing him mutter 'that'll work' meant an animation sequence had actually passed with flying colours."
+    },
+    {
+      "headline": "Disneyland once released roughly 200 feral _______ at night to kill mice",
+      "answer": "cats",
+      "explanation": "When stray cats moved into Sleeping Beauty Castle in the 1950s, staff neutered and fed them, turning them into an unofficial pest-control squad."
+    },
+    {
+      "headline": "Before 'Frozen' took off, Disney spent decades trying to adapt _______",
+      "answer": "The Snow Queen",
+      "explanation": "Walt first eyed Hans Christian Andersen's icy fairy tale back in 1939, and the script stalled through half a dozen versions before Elsa arrived."
+    },
+    {
+      "headline": "Pirates of the Caribbean at Disneyland opened using real human _______",
+      "answer": "skeletons",
+      "explanation": "Dissatisfied with fake 1960s plastic bones, Imagineers borrowed genuine anatomical skeletons from UCLA medical school for the grotto scenes."
+    },
+    {
+      "headline": "Disneyland's iconic ride \"It's a Small World\" took its vivid look from artist _______",
+      "answer": "Mary Blair",
+      "explanation": "Originally crafted for the 1964 New York World's Fair, Blair's playful geometric pastels inspired Disney's distinctive mid-century colour palette."
+    },
+    {
+      "headline": "Disneyland's iconic Main Street USA purposely shrinks upper floors to fake _______",
+      "answer": "height",
+      "explanation": "Using forced perspective, ground floors are 90% scale, second storeys 80%, and third floors barely 70% so the street feels grander and taller."
+    },
+    {
+      "headline": "Disney's 'Snow White' earned Walt one standard Oscar plus seven _______ ones",
+      "answer": "miniature",
+      "explanation": "Shirley Temple presented the honorary 1939 Academy Award mounted on a stepped base with one full-sized statuette and seven tiny replicas."
+    },
+    {
+      "headline": "Disney's animators modelled Ariel's floating underwater hair on footage of _______",
+      "answer": "Sally Ride",
+      "explanation": "Studying astronaut Sally Ride's hair drifting weightlessly in zero gravity aboard the space shuttle guided the Little Mermaid team's curves."
+    },
+    {
+      "headline": "Walt Disney once secretly lived in a tiny flat tucked above the park's _______",
+      "answer": "fire station",
+      "explanation": "The private flat on Main Street kept a lamp burning in the window whenever Walt stayed overnight—now left permanently lit in his memory."
+    },
+    {
+      "headline": "The Magic Kingdom runs on a vast hidden underground network called _______",
+      "answer": "Utilidors",
+      "explanation": "Built at ground level before engineers piled earth on top, the tunnels hide bins, kitchens, and costumed characters walking between themed lands."
+    },
+    {
+      "headline": "Early Disney sound engineers created Donald Duck's quack via a player's _______",
+      "answer": "cheek",
+      "explanation": "Clarence Nash discovered his bizarre duck voice by trapping air inside his cheek while reciting 'Mary Had a Little Lamb' for a milk company."
+    },
+    {
+      "headline": "Disneyland hides a secret, members-only fine dining hideaway called _______",
+      "answer": "Club 33",
+      "explanation": "Tucked behind an unmarked doorway in New Orleans Square, the private lounge opened in 1967 and once carried a decade-long waiting list."
+    },
+    {
+      "headline": "Disney banned workers from sporting visible beards or moustaches until _______",
+      "answer": "2000",
+      "explanation": "Despite Walt famously wearing a moustache himself, park grooming rules banned moustaches for decades until union negotiations loosened the ban."
+    },
+    {
+      "headline": "Chewing gum is famously impossible to buy anywhere inside _______",
+      "answer": "Disney World",
+      "explanation": "Walt loathed stepping on sticky gum on pavements, so every Disney park quietly omits chewing gum from all sweet shops and kiosks."
+    },
+    {
+      "headline": "Animator Ward Kimball almost got cut from Snow White until Walt invented _______",
+      "answer": "Jiminy Cricket",
+      "explanation": "After slicing Kimball's soup-eating dwarf scene in 1937, Walt cheered him up by handing him the starring conscience role in Pinocchio."
+    },
+    {
+      "headline": "Disneyland's opening day in 1955 got wrecked by a plumber strike and fake _______",
+      "answer": "tickets",
+      "explanation": "Counterfeiters flooded 'Black Sunday' with thousands of forged passes, leaving the scorching park jammed with 28,000 guests and soft wet tarmac."
+    },
+    {
+      "headline": "Disney built the massive multiplane camera in 1937 using spare parts from a _______",
+      "answer": "car",
+      "explanation": "Standing 14 feet tall and weighing tonnes, the steel rig reused bits of an old Chevrolet axle and bicycle wheels to create 3D cartoon depth."
+    },
+    {
+      "headline": "Disney animators jokingly nicknamed early drafts of 'The Lion King' _______",
+      "answer": "Bambi in Africa",
+      "explanation": "Studio bosses doubted the talking-cat plot and funnelled top animators onto Pocahontas, expecting it to outperform the lion project."
+    },
+    {
+      "headline": "Before Pixar sold toys, Steve Jobs bought the division from _______",
+      "answer": "George Lucas",
+      "explanation": "Needing cash after a costly divorce in 1986, Lucas sold his computer-graphics lab to Jobs for $5 million—Disney later bought it for $7.4 billion."
+    },
+    {
+      "headline": "Disneyland's Sleeping Beauty Castle drawbridge has only been lowered _______",
+      "answer": "twice",
+      "explanation": "Though built as a working bridge, it has only ever dropped twice—for opening day in 1955 and Fantasyland's 1983 rededication."
+    },
+    {
+      "headline": "Walt Disney's first studio went bust in 1923 after funding fairy tales in _______",
+      "answer": "Kansas City",
+      "explanation": "Laugh-O-Gram Studio collapsed when a distributor stopped paying, leaving Walt so broke he slept on office cushions with a pet mouse for company."
+    },
+    {
+      "headline": "Disney pipes artificial smells like vanilla and salty air using hidden _______",
+      "answer": "Smellitizers",
+      "explanation": "Patented scent vents along Main Street and inside Soarin' blast bakery aroma, pine forests, or sea breeze straight into crowds to boost atmosphere."
+    },
+    {
+      "headline": "The actors voicing Mickey and Minnie Mouse for decades eventually got _______",
+      "answer": "married",
+      "explanation": "Wayne Allwine (Mickey) and Russi Taylor (Minnie) fell in love at the studio in the 1980s and stayed happily wed for 18 years."
+    },
+    {
+      "headline": "Disney's 'Tarzan' team invented software called Deep Canvas to paint smooth _______",
+      "answer": "3D backgrounds",
+      "explanation": "Eric Daniels built the tool so Glen Keane's hand-painted jungle vines could curve past Tarzan as he surfed smoothly along tree branches."
+    },
+    {
+      "headline": "At Disneyland, 'E-ticket' once meant the highest tier of _______",
+      "answer": "ride coupon",
+      "explanation": "Until 1982 guests bought tear-off books labelled A through E, reserving prized E coupons for blockbuster rides like the Matterhorn and Pirates."
+    },
+    {
+      "headline": "Disney filmed a propaganda short in 1943 where Donald Duck dreamed he was a _______",
+      "answer": "Nazi",
+      "explanation": "'Der Fuehrer's Face' won the 1943 Oscar for Best Animated Short, showing Donald waking from a nightmare grateful to live in wartime America."
+    },
+    {
+      "headline": "Walt Disney briefly worked in 1918 as a teenage Red Cross _______ driver",
+      "answer": "ambulance",
+      "explanation": "Too young to enlist, Walt forged his birth year to ship to France, covering his ambulance roof in cartoon drawings instead of plain camouflage."
+    },
+    {
+      "headline": "The voice of Maleficent in 1959 also voiced the wicked stepmother in _______",
+      "answer": "Cinderella",
+      "explanation": "Eleanor Audley delivered both icy villainesses and even recorded the haunting disembodied narration for the Haunted Mansion's Madame Leota."
+    },
+    {
+      "headline": "Pixar nearly deleted all of 'Toy Story 2' before one mum rescued it from a _______",
+      "answer": "home computer",
+      "explanation": "After an accidental delete command wiped 90% of the files in 1998, supervising technical director Galyn Susman retrieved a backup stored at home."
+    },
+    {
+      "headline": "Disney's famous 'Nine Old Men' were actually mostly in their _______ when nicknamed",
+      "answer": "thirties",
+      "explanation": "Walt playfully named his nine core animators after Franklin Roosevelt's mocking label for elderly US Supreme Court judges."
+    },
+    {
+      "headline": "Disney's Cinderella Castle has NO real stone—its walls are entirely _______",
+      "answer": "fibreglass",
+      "explanation": "Engineers encased the Florida castle in tough fibreglass panels over a steel frame so it could withstand fierce tropical hurricane winds."
+    },
+    {
+      "headline": "Early Mickey Mouse cartoons gave him white gloves purely to stop his hands _______",
+      "answer": "vanishing",
+      "explanation": "In grainy black-and-white 1929 reels, black paws disappeared against Mickey's dark body—white gloves made his gestures pop cleanly on screen."
+    },
+    {
+      "headline": "Disney's Imagineers gave Tokyo's Sea park a roaring volcano spewing steam and _______",
+      "answer": "fireballs",
+      "explanation": "Mount Prometheus erupts every few minutes using propane flames and theatre fog, towering above Tokyo DisneySea's Mediterranean harbour."
+    },
+    {
+      "headline": "The song 'When You Wish Upon a Star' was nearly cut for sounding too _______",
+      "answer": "sentimental",
+      "explanation": "Studio bosses worried the ballad was overly syrupy for Pinocchio's opening, yet it won an Oscar and became Disney's permanent anthem."
+    },
+    {
+      "headline": "Disneyland Paris originally banned selling wine and beer—a rule overturned in _______",
+      "answer": "1993",
+      "explanation": "French diners were baffled by dry theme-park lunches, pushing Euro Disney to lift its US alcohol ban barely a year after opening."
+    },
+    {
+      "headline": "Walt Disney built a miniature steam railway looping around his own _______",
+      "answer": "back garden",
+      "explanation": "The Carolwood Pacific Railroad ran half a mile on 1:8-scale track behind Walt's Holmby Hills house, complete with a 90-foot tunnel."
+    },
+    {
+      "headline": "The 'Disney Vault' strategy locked classic VHS hits off shelves for _______ years",
+      "answer": "ten",
+      "explanation": "By pulling hits like Snow White and Bambi out of shops for roughly a decade at a time, Disney whipped up collector frenzy on every re-release."
+    },
+    {
+      "headline": "Animator Marc Davis sketched both Maleficent and the wild fur coat of _______",
+      "answer": "Cruella de Vil",
+      "explanation": "Remarkably, the same animator drew wholesome Tinker Bell and towering villainesses Maleficent and Cruella de Vil across three consecutive hits."
+    }
+  ]
+}

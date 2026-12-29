@@ -1,0 +1,256 @@
+{
+  "packId": "technology_2",
+  "title": "Technology 2",
+  "items": [
+    {
+      "headline": "The earliest electronic computer mouse cord was placed at the back, giving it a _______",
+      "answer": "tail",
+      "explanation": "Douglas Engelbart's 1964 wooden prototype trailed its wire from the rear, reminding testers of a rodent—so the nickname stuck permanently."
+    },
+    {
+      "headline": "Early Victorian submarine telegraph cables failed because hungry _______ chewed them",
+      "answer": "shipworms",
+      "explanation": "Teredo marine borers devoured gutta-percha and hemp sheaths in warm seas until engineers wrapped deep-sea cables in heavy brass tape."
+    },
+    {
+      "headline": "British Enigma codebreakers built an early electronic computer named _______",
+      "answer": "Colossus",
+      "explanation": "Running on 1,500+ glowing valves at Bletchley Park from 1943, Tommy Flowers's secret machine cracked Hitler's high-level Lorenz teleprinter ciphers."
+    },
+    {
+      "headline": "The tiny plastic tip keeping your shoelaces from fraying is technically an _______",
+      "answer": "aglet",
+      "explanation": "Standardised in brass and glass centuries ago for laced doublets, mass-produced acetate sleeves still stop modern laces unravelling."
+    },
+    {
+      "headline": "Before rubber seals, early spacecraft windows were tested by immersing mock-ups in _______",
+      "answer": "water tanks",
+      "explanation": "After metal fatigue tore apart two de Havilland Comet jetliners in 1954, Farnborough engineers sank whole fuselages to catch crack stress early."
+    },
+    {
+      "headline": "First transatlantic telegraph cable in 1858 failed after a reckless engineer boosted _______",
+      "answer": "voltage",
+      "explanation": "Impatient with faint signals taking minutes per word, Wildman Whitehouse blasted 2,000 volts through the wire, frying its insulation forever."
+    },
+    {
+      "headline": "The inventor of the Frisbee ended up moulded into one as _______",
+      "answer": "ashes",
+      "explanation": "Wham-O executive Ed Headrick requested his cremated remains be pressed into limited-edition memorial flying discs distributed to family and fans."
+    },
+    {
+      "headline": "Early railway carriages lacked brakes—staff slowed trains by grabbing _______",
+      "answer": "hand levers",
+      "explanation": "Before George Westinghouse's 1869 air brake stopped every carriage at once, brakemen sprinted across icy carriage roofs twisting iron wheels."
+    },
+    {
+      "headline": "Motorola derived its name by combining 'motor' with the popular audio brand _______",
+      "answer": "Victrola",
+      "explanation": "Paul Galvin coined the snappy name in 1930 to pitch car radios—early mass-market entertainment linking dashboard motion and crisp music."
+    },
+    {
+      "headline": "The first experimental computer virus in 1971 jumped machines bearing the name _______",
+      "answer": "Creeper",
+      "explanation": "Built by Bob Thomas as a harmless ARPANET test, it hopped between PDP-10 computers printing 'I'm the creeper, catch me if you can!'"
+    },
+    {
+      "headline": "Before electronic calculators, major rocket labs hired rooms full of human _______",
+      "answer": "computers",
+      "explanation": "From NASA to wartime gunnery teams, skilled mathematicians—predominantly women—filled ledgers with hand-computed orbital trajectories."
+    },
+    {
+      "headline": "The very first website built at CERN went live in 1991 without a single _______",
+      "answer": "photograph",
+      "explanation": "Tim Berners-Lee's plain black-and-white page explained hyperlinks solely in text; browsers could not even display inline pictures until 1993."
+    },
+    {
+      "headline": "Kodak engineers actually invented the first digital camera in 1975 using _______",
+      "answer": "cassette tape",
+      "explanation": "Steve Sasson's 4kg blue toaster-sized rig snapped 0.01-megapixel photos and needed 23 seconds just to record one grainy image onto audio tape."
+    },
+    {
+      "headline": "Velcro was dreamed up in 1941 after a Swiss engineer pulled prickly _______ off his dog",
+      "answer": "burrs",
+      "explanation": "Georges de Mestral peered under a microscope at burdock seeds snagging his hound's fur, noticing hundreds of tiny elastic natural hooks."
+    },
+    {
+      "headline": "Early GPS-style ship navigation used towers emitting synchronised wartime _______",
+      "answer": "radio pulses",
+      "explanation": "Britain's Decca Navigator and America's LORAN allowed trawlers and bombers to plot exact positions by measuring millisecond echo gaps."
+    },
+    {
+      "headline": "The first computer game 'Spacewar!' ran in 1962 on a fridge-sized DEC _______",
+      "answer": "minicomputer",
+      "explanation": "MIT hackers built two duelling spaceships orbiting a glowing star on a PDP-1 monitor, turning a lab demo into arcade gaming's ancestor."
+    },
+    {
+      "headline": "Sony's Walkman name replaced an awkward British launch title called _______",
+      "answer": "Stowaway",
+      "explanation": "US buyers got 'Soundabout', Swedes got 'Freestyle', and Brits briefly got 'Stowaway' before Akio Morita unified the brand globally in 1980."
+    },
+    {
+      "headline": "London's 1868 traffic light used glowing gas lamps—and famously _______ in weeks",
+      "answer": "exploded",
+      "explanation": "Installed outside Parliament to calm horses, a leaking gas pipe blew up in a policeman's face, shelving traffic signals in Britain for 50 years."
+    },
+    {
+      "headline": "Early skyscrapers only grew tall once Elisha Otis demonstrated a safety _______",
+      "answer": "lift brake",
+      "explanation": "At New York's 1854 fair, Otis rode a hoisted platform and ordered the rope axed mid-air—ratchet teeth snapped tight, winning instant trust."
+    },
+    {
+      "headline": "The word 'robot' entered English from a 1920 Czech play about synthetic _______",
+      "answer": "workers",
+      "explanation": "Karel Čapek borrowed 'robota', meaning forced serf labour, for his sci-fi stage drama R.U.R.—his brother Josef actually coined the exact term."
+    },
+    {
+      "headline": "Apollo spacecraft drank fuel-cell water that accidentally left astronauts painfully _______",
+      "answer": "gassy",
+      "explanation": "Tiny hydrogen bubbles stayed trapped inside orbital cabin water, giving crews miserable floating stomach cramps until filters were redesigned."
+    },
+    {
+      "headline": "Air-conditioning was first invented in 1902 purely to save a printer's _______",
+      "answer": "ink",
+      "explanation": "Willis Carrier cooled a humid Brooklyn lithograph hall so paper stopped swelling and smearing coloured ink out of alignment during printing."
+    },
+    {
+      "headline": "The tiny brass notch holding the letter 'F' and 'J' keys lets typists find _______",
+      "answer": "home row",
+      "explanation": "Patented in 2002 by June E. Botich, raised tactile bumps let eyes-free touch typists snap index fingers back to exact neutral typing alignment."
+    },
+    {
+      "headline": "Early Wi-Fi pioneers borrowed frequency-hopping tech patented by actress _______",
+      "answer": "Hedy Lamarr",
+      "explanation": "Hollywood star Lamarr and composer George Antheil invented a jamming-proof torpedo radio system in 1942 shaped like a spinning player-piano roll."
+    },
+    {
+      "headline": "Britain's first railway tunnel forced scared Victorian passengers to ride past _______",
+      "answer": "oil lamps",
+      "explanation": "Engineers hung dim tallow lights along the dark Box Tunnel walls because doctors warned sudden blackness might trigger panic or fits."
+    },
+    {
+      "headline": "First laser built in 1960 flashed bright red pulses through a tiny rod of _______",
+      "answer": "synthetic ruby",
+      "explanation": "Theodore Maiman's Hughes Lab device amazed peers who joked it was a brilliant scientific solution still desperately hunting for a real problem."
+    },
+    {
+      "headline": "Early arcade hit 'Pong' jammed on day one because players stuffed its coin box with _______",
+      "answer": "quarters",
+      "explanation": "Atari's Al Alcorn drove to a Sunnyvale bar expecting a blown circuit, only to discover a milk carton overflowing with too many 25-cent coins."
+    },
+    {
+      "headline": "Early aircraft toilets vented blue dye frozen so hard it dropped as chunks of _______",
+      "answer": "blue ice",
+      "explanation": "Leaky lavatory valves on high-altitude jets occasionally spilled disinfectant sludge that froze rock-solid before crashing through suburban roofs."
+    },
+    {
+      "headline": "Engineers created the 'QWERTY' keyboard's rival Dvorak layout to stop finger _______",
+      "answer": "strain",
+      "explanation": "Grouping top vowels under the left hand cut finger travel nearly in half, yet entrenched typing schools kept classic QWERTY firmly dominant."
+    },
+    {
+      "headline": "The first mobile phone camera hit Japanese shops in 1999 snapping photos for _______",
+      "answer": "emails",
+      "explanation": "Kyocera's VP-210 VisualPhone held barely 20 JPEG snaps and doubled as a clunky videophone transmitting a sluggish two frames every second."
+    },
+    {
+      "headline": "Scottish inventor Alexander Graham Bell wanted callers to answer phones by saying _______",
+      "answer": "ahoy",
+      "explanation": "Bell preferred the nautical shout 'ahoy', yet rival Thomas Edison pushed 'hello'—which rapidly won out in the earliest printed phonebooks."
+    },
+    {
+      "headline": "Early 78 rpm records survived shipping because makers blended shellac with _______",
+      "answer": "rock dust",
+      "explanation": "Ground slate and limestone stiffened brittle shellac discs before RCA switched in 1948 to quieter, tougher, flexible PVC vinyl."
+    },
+    {
+      "headline": "Japan's first humanoid robot 'WABOT-1' moved so slowly each step took _______ seconds",
+      "answer": "45",
+      "explanation": "Unveiled at Waseda University in 1973, the clunky pioneer could hold basic Japanese chats and gently grip soft cylinders despite glacial walking."
+    },
+    {
+      "headline": "London's Victorian pneumatic postal tube fired mail under streets using _______",
+      "answer": "suction",
+      "explanation": "Cast-iron capsules whisked telegrams beneath Fleet Street at 30 mph, powered by giant steam-driven air compressors tucked behind sorting halls."
+    },
+    {
+      "headline": "First computer spreadsheet 'VisiCalc' sparked Apple II sales purely for _______",
+      "answer": "accountants",
+      "explanation": "Dan Bricklin built it in 1979 after watching Harvard lecturers erase chalkboards repeatedly—turning quirky hobby micros into must-have office gear."
+    },
+    {
+      "headline": "Modern windscreen wipers were invented in 1903 by a tourist watching _______",
+      "answer": "tram drivers",
+      "explanation": "Mary Anderson rode a freezing New York streetcar where motormen kept stopping to wipe sleet off glass by hand, inspiring a spring-loaded lever."
+    },
+    {
+      "headline": "The earliest electronic TV picture shown by John Logie Baird in 1926 starred a _______",
+      "answer": "dummy head",
+      "explanation": "Hot studio floodlights would have roasted a live actor, so Baird beamed flickering greyscale scans of Stooky Bill, a wide-eyed ventriloquist puppet."
+    },
+    {
+      "headline": "NASA's famous Voyager Golden Record packs Bach, whale songs, and Chuck Berry's _______",
+      "answer": "guitar riff",
+      "explanation": "Launched in 1977, the gold-plated copper disc carries 'Johnny B. Goode' alongside greetings in 55 Earth languages for hypothetical alien listeners."
+    },
+    {
+      "headline": "Early bicycle riders nicknamed high-wheeled penny-farthings 'boneshakers' over _______",
+      "answer": "cobbled roads",
+      "explanation": "Before John Boyd Dunlop patented pneumatic air-filled rubber tyres in 1888, solid iron-rimmed wheels rattled riders' teeth on every streetstone."
+    },
+    {
+      "headline": "The first automated lighthouse in 1907 kept flames flickering using dissolved _______",
+      "answer": "acetylene gas",
+      "explanation": "Gustaf Dalén won the Nobel Prize for his sun valve that automatically shut gas lamps at dawn and relit coastal beacons whenever dusk fell."
+    },
+    {
+      "headline": "Early car indicators popped out of door pillars as glowing orange _______",
+      "answer": "trafficators",
+      "explanation": "Mechanical semaphore arms swung out sideways before blinking bulb turn signals finally became standard across British saloons in the 1950s."
+    },
+    {
+      "headline": "Engineers originally designed the Bluetooth logo by merging two ancient Norse _______",
+      "answer": "runes",
+      "explanation": "Stacking the Younger Futhark symbols for H and B honours King Harald 'Bluetooth' Gormsson, uniting rival devices like his united kingdoms."
+    },
+    {
+      "headline": "A 1970s Soviet lunar rover explored the Moon's dusty surface steered by _______",
+      "answer": "Earth drivers",
+      "explanation": "Lunokhod 1 rolled over 10 km across Mare Imbrium using solar panels and live video delays, taking orders from five-person crews in Crimea."
+    },
+    {
+      "headline": "Early telegraph operators shortened 'all correct' into a lasting joke word: _______",
+      "answer": "OK",
+      "explanation": "Boston newspaper editors in 1839 playfully misspelled 'all correct' as 'oll korrect', creating a snappy two-letter hit adopted worldwide by Morse crews."
+    },
+    {
+      "headline": "The earliest printed barcode scanned at a checkout in 1974 rang up a pack of _______",
+      "answer": "chewing gum",
+      "explanation": "At a Troy, Ohio supermarket, a laser swept a 10-pack of Wrigley's Juicy Fruit for 67 cents, kicking off automated retail tills everywhere."
+    },
+    {
+      "headline": "Concorde's supersonic hull stretched nearly _______ inches longer mid-flight from heat",
+      "answer": "10",
+      "explanation": "Mach 2 air friction heated aluminium skins past 125°C, expanding the cabin so far a small gap opened behind the flight engineer's console."
+    },
+    {
+      "headline": "First electronic synth hit 'Switched-On Bach' was wired using clumsy patch _______",
+      "answer": "cables",
+      "explanation": "Wendy Carlos played every single note one line at a time onto tape in 1968 using Robert Moog's cabinet-sized modular analogue synthesiser."
+    },
+    {
+      "headline": "British inventor Charles Babbage never finished his Analytical Engine over _______",
+      "answer": "funding rows",
+      "explanation": "Feuds with his machinist and wary Victorian treasurers stalled the brass steam computer, though Ada Lovelace still wrote its pioneering algorithm."
+    },
+    {
+      "headline": "The first home video cassette rival before VHS lost partly due to short _______",
+      "answer": "recording time",
+      "explanation": "Sony's sharper Betamax tapes initially capped out at one hour, losing living rooms to VHS machines able to capture entire feature films."
+    },
+    {
+      "headline": "Boeing's massive Everett aircraft factory grew so vast it briefly formed indoor _______",
+      "answer": "rain clouds",
+      "explanation": "Covering 98 acres for Boeing 747 assembly, warm humid air gathered near the ceiling until engineers installed giant ventilation fans."
+    }
+  ]
+}

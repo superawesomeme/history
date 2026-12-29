@@ -59,6 +59,36 @@
       "title": "Science 1",
       "file": "packs/science_1.json",
       "description": "Unusual experiments, astronomy surprises, chemistry quirks, and medical firsts."
+    },
+    {
+      "packId": "disney_1",
+      "title": "Disney",
+      "file": "packs/disney_1.json",
+      "description": "Studio secrets, Imagineering tricks, animation firsts, and theme-park trivia."
+    },
+    {
+      "packId": "ancient_world_2",
+      "title": "Ancient World 2",
+      "file": "packs/ancient_world_2.json",
+      "description": "More bizarre archaeology, inventions, laws, and daily life before 600 AD."
+    },
+    {
+      "packId": "technology_2",
+      "title": "Technology 2",
+      "file": "packs/technology_2.json",
+      "description": "Odd inventions, computing milestones, cables, aviation, and telecom quirks."
+    },
+    {
+      "packId": "musicals_1",
+      "title": "Musicals",
+      "file": "packs/musicals_1.json",
+      "description": "West End and Broadway curiosities, stage secrets, and musical mishaps."
+    },
+    {
+      "packId": "war_and_peace_1",
+      "title": "War and Peace",
+      "file": "packs/war_and_peace_1.json",
+      "description": "Unusual conflicts, wartime deception, ceasefires, and historic treaties."
     }
   ]
 }

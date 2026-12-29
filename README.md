@@ -6,10 +6,10 @@ A zero-backend, Jackbox-style multiplayer bluffing-trivia party game built with 
 
 - **Home Screen (`index.html`):** Choose **Start a Game** (opens the TV/host lobby with room code & QR code) or **Join a Game** (opens the mobile player controller).
 - **TV / Host Screen (`index.html`):** Creates a random 4-letter room code using **PeerJS** (`bestishistory-XXXX`), shows a scannable QR code via `qrcodejs`, lets the host remove accidental or departed players in the lobby, loads themed story packs dynamically from `packs/manifest.json`, runs the authoritative game loop (90-second bluffing timer with automatic +30s bonus when an answer is too close to another), and plays optional synthesised Web Audio API sound effects.
-- **Player Controller (`play.html`):** Mobile-first phone screen with `?code=` auto-fill, 16 selectable vector animal avatars, editable nickname and avatar in the lobby (including after **Play Again**), persistent `playerId` stored in `localStorage`, automatic reconnection after phone sleep/lock, neutral similarity warnings (checking plurals, articles, UK/US spelling, and minor typos without giving away whether it matched the truth or another player), and self-vote prevention.
+- **Player Controller (`play.html`):** Mobile-first phone screen with `?code=` auto-fill, 16 selectable vector animal avatars, editable nickname and avatar in the lobby (including after **Play Again**), persistent `playerId` stored in `localStorage`, automatic reconnection after phone sleep/lock, neutral similarity warnings (checking plurals, articles, UK/US spelling, number words converted to digits, and minor typos without giving away whether it matched the truth or another player), and self-vote prevention.
 - **Remote Host (First Player):** The first player to join a room automatically receives **Remote Host** controls on their phone (story packs, rounds, removing lobby players, **Start Game**, **End Timer**, **Skip Reveal**, **Next Round**, **Play Again**, **Reset Room**, and **TV Sound** toggle). If they leave during the lobby, host control hands off automatically to the next player.
 - **Play Again & Re-joining:** At the end of a game, **Play Again** returns everyone to the lobby with scores reset while keeping the QR code live so new players can join (or latecomers can wait in Game Over and jump straight into the next lobby).
-- **Uppercase Tabloid Equality:** Headlines, official answers, and player submissions are stored in normal case in JSON and runtime state, then uppercased strictly via CSS so bluffs and the real answer always look identical.
+- **Uppercase Tabloid Equality:** Headlines, official answers, and player submissions are stored in normal case in JSON and runtime state, then uppercased strictly via CSS so bluffs and the real answer always look identical. Written number words (including common typos like `tweleve`) are automatically normalised into digits (e.g. `12`) for both real and submitted answers.
 
 ## File Structure
 
@@ -17,10 +17,10 @@ A zero-backend, Jackbox-style multiplayer bluffing-trivia party game built with 
 - `play.html` — Player / phone controller
 - `styles.css` — Shared modern tabloid design system
 - `avatars.js` & `avatars/*.svg` — 16 cartoon animal-head vector avatars and safe DOM helpers
-- `host.js` — Authoritative PeerJS host server, timers, fuzzy duplicate check, scoring, audio cues, and `localStorage` recovery
+- `host.js` — Authoritative PeerJS host server, timers, number normalisation, fuzzy duplicate check, scoring, audio cues, and `localStorage` recovery
 - `play.js` — Mobile PeerJS client with avatar picker and heartbeat auto-reconnect
 - `packs/manifest.json` — Dynamic pack registry loaded by the host lobby
-- `packs/*.json` — 10 themed packs containing 50 facts each (500 total)
+- `packs/*.json` — 15 themed packs containing 50 facts each (750 total)
 
 ## Playing Locally or on GitHub Pages
 
@@ -56,3 +56,8 @@ To publish on **GitHub Pages**, push this repository and enable **Settings → P
 8. `food_and_drink_1.json` — Food and Drink 1
 9. `kings_and_queens_1.json` — Kings and Queens 1
 10. `science_1.json` — Science 1
+11. `disney_1.json` — Disney
+12. `ancient_world_2.json` — Ancient World 2
+13. `technology_2.json` — Technology 2
+14. `musicals_1.json` — Musicals
+15. `war_and_peace_1.json` — War and Peace
